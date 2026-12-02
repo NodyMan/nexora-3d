@@ -214,6 +214,8 @@ def head(lang, key):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" />
   <link rel="stylesheet" href="/css/local.css" />
+  <link rel="stylesheet" href="/css/winter.css" />
+  <script defer src="/js/winter.js"></script>
   {jsonld({"@context": "https://schema.org", "@graph": graph})}
 </head>
 '''

@@ -1,0 +1,62 @@
+/* --------------------------------------------------------------------------
+   Nexora Studio — winter theme (December 2026 – 7 January 2027)
+   Turned on by js/winter.js, which adds html.nx-winter only inside the date
+   window, so outside it this file changes nothing.
+   Preview any time with ?winter=1, switch off with ?winter=0.
+   -------------------------------------------------------------------------- */
+
+:root { --nx-ice: #bfe0f2; --nx-wbar-h: 0px; }
+
+/* ---------- frost: a cold glow from the top of the screen ---------- */
+.nx-frost { display: none; }
+.nx-winter .nx-frost {
+  display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(90% 55% at 50% -12%, rgba(143, 200, 235, .2), transparent 70%),
+    radial-gradient(60% 40% at 100% 0%, rgba(191, 224, 242, .07), transparent 70%),
+    linear-gradient(to top, rgba(191, 224, 242, .05), transparent 22%);
+}
+/* RU / UZ pages have no positioned main, so keep the tint under their text. */
+.nx-winter body:not([data-page]) .nx-frost { z-index: -1; }
+
+/* ---------- snow ---------- */
+.nx-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+
+/* ---------- countdown strip ---------- */
+.nx-wbar {
+  position: relative; z-index: 61;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  min-height: 32px; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  background: #0a1418; border-bottom: 1px solid rgba(191, 224, 242, .16);
+  color: rgba(236, 230, 216, .72);
+  font: 500 11px/1 "JetBrains Mono", ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.nx-wbar__msg { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; }
+.nx-wbar__flake { flex: none; width: 13px; height: 13px; color: var(--nx-ice); }
+.nx-wbar__time { color: #ece6d8; font-variant-numeric: tabular-nums; }
+.nx-wbar__time b { color: #ff6a2b; font-weight: 500; }
+.nx-wbar__toggle {
+  flex: none; height: 22px; padding: 0 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(236, 230, 216, .18); background: none; color: rgba(236, 230, 216, .72);
+  font: inherit; letter-spacing: inherit; text-transform: inherit;
+}
+.nx-wbar__toggle:hover { color: #ece6d8; border-color: rgba(236, 230, 216, .45); }
+.nx-wbar__toggle[hidden] { display: none; }
+
+/* Main site (v11): the header is fixed, so the strip is fixed above it and
+   both slide away together when the header hides on scroll. */
+body[data-page] .nx-wbar { position: fixed; inset: 0 0 auto 0; }
+.nx-winter body[data-page] .top { top: var(--nx-wbar-h); }
+body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(-100%); }
+.nx-winter body[data-page] .drawer { padding-top: calc(100px + var(--nx-wbar-h)); }
+
+/* RU / UZ pages: sticky header, the strip simply scrolls away above it. */
+
+@media (max-width: 520px) {
+  .nx-wbar { gap: 10px; font-size: 10px; letter-spacing: .05em; }
+  .nx-wbar__label-long { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-wbar { transition: none; }
+}
