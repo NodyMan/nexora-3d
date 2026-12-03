@@ -110,7 +110,8 @@ export function mountBooking(root) {
 
   async function load() {
     try {
-      const response = await fetch(`${API}/slots`, { credentials: 'same-origin' });
+      const timeout = window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
+      const response = await fetch(`${API}/slots`, { credentials: 'same-origin', signal: timeout });
       const json = await response.json();
       if (!response.ok || !json?.ok) throw new Error('slots');
       data = json;
@@ -119,7 +120,15 @@ export function mountBooking(root) {
       root.classList.add('is-ready');
       render();
     } catch (error) {
-      say('Could not load free times. Email us and we will find a time.');
+      // Say it where "Loading free times…" was, and offer the other ways to reach us.
+      const msg = el('p', 'muted booking__error');
+      const brief = el('a', null, 'send a brief');
+      brief.href = '#brief';
+      const mail = el('a', null, 'support@nexorastudio.world');
+      mail.href = 'mailto:support@nexorastudio.world';
+      msg.append('Could not load free times right now. Please ', brief, ' or email ', mail, ' and we will find a time.');
+      slots.replaceChildren(msg);
+      root.classList.add('is-failed');
     }
   }
 

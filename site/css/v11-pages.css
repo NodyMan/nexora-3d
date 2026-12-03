@@ -122,6 +122,12 @@
 .booking__slot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
 .booking__slot:disabled { opacity: .3; text-decoration: line-through; cursor: default; }
 .booking__form { padding: 0; background: none; border: 0; display: flex; flex-direction: column; gap: 14px; }
+/* the form shows only once a time is picked; display:flex above would override [hidden] */
+.booking__form[hidden], .booking__done[hidden] { display: none; }
+/* "Loading free times…" and the error span the whole slot grid instead of one 86px cell */
+.booking__slots > p { grid-column: 1 / -1; max-width: 52ch; }
+.booking__error a { color: inherit; }
+.booking.is-failed .booking__step, .booking.is-failed .booking__days { display: none; }
 .booking__picked { font: 800 28px/1 var(--cond); text-transform: uppercase; }
 .booking__done { grid-column: 1 / -1; padding: 28px; background: var(--accent); color: var(--ink); border-radius: 6px; }
 .booking__done h3 { font-size: clamp(40px, 5vw, 72px); margin-bottom: 10px; }
