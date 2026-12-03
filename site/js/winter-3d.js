@@ -210,9 +210,11 @@
   /* ---------- frame ---------- */
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
   let t = 0, last = performance.now();
+  let gust = 0, whirl = 0; // a short flurry when every hidden gift is found
   function frame(now) {
     const dt = Math.min(3, (now - last) / 16.7); last = now;
     if (!reduced) t += dt * 0.016;
+    if (gust > 0) { gust = Math.max(0, gust - dt * 0.006); whirl += gust * 0.09 * dt; }
     scroll = scrollY;
     scrollS += (scroll - scrollS) * (reduced ? 1 : 0.12);
     pointer.x += (pointer.tx - pointer.x) * 0.06;
@@ -224,7 +226,7 @@
     camera.lookAt(camera.position.x * 0.4, camera.position.y, 0);
 
     // hero flake: idle spin, scroll turns it, pointer tilts it
-    heroFlake.rotation.y = -0.5 + t * 0.35 + scrollS * 0.0024 + pointer.x * 0.5;
+    heroFlake.rotation.y = -0.5 + t * 0.35 + whirl + scrollS * 0.0024 + pointer.x * 0.5;
     heroFlake.rotation.x = -pointer.y * 0.35 + Math.sin(t * 0.6) * 0.06;
     heroFlake.position.y = Math.sin(t * 0.9) * 0.35;
     floe.rotation.y = -t * 0.08; floe2.rotation.y = t * 0.12;
@@ -241,9 +243,9 @@
       const cy = camera.position.y;
       flakes.forEach((f, i) => {
         if (!reduced) {
-          f.y -= f.v * dt * 2.2;
+          f.y -= f.v * dt * 2.2 * (1 + gust * 2.5);
           f.ph += 0.01 * dt;
-          f.x += Math.sin(f.ph) * 0.008 * dt;
+          f.x += Math.sin(f.ph) * 0.008 * dt * (1 + gust * 6);
           f.r += 0.01 * dt;
         }
         // keep each flake inside the box that follows the camera
@@ -279,6 +281,7 @@
 
   window.nxFrost = {
     setSnow(on) { snowOn = on && !reduced; bits.visible = snowOn; if (reduced) frame(performance.now()); },
+    flurry() { if (!reduced) gust = 1; },
   };
   document.dispatchEvent(new CustomEvent('nxfrost:ready'));
 })();

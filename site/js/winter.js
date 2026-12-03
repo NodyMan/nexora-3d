@@ -6,8 +6,9 @@
 
    It adds html.nx-winter (css/winter.css restyles every page from that class),
    loads the wide display font, adds the ice sky, the New Year countdown strip,
-   and the 3D scene (three.js + js/winter-3d.js). Falling snow can be switched
-   off from the strip; the choice is kept per browser.
+   the 3D scene (three.js + js/winter-3d.js) and the hidden gifts
+   (js/winter-gifts.js). Falling snow can be switched off from the strip; the
+   choice is kept per browser.
    -------------------------------------------------------------------------- */
 (() => {
   const root = document.documentElement;
@@ -128,6 +129,8 @@
     // intro animation. If WebGL or the CDN is unavailable, the CSS sky still
     // carries the look.
     const base = here.replace(/winter\.js(\?.*)?$/, '');
+    // Hidden New Year gifts, one per page, with a counter in the strip.
+    loadScript(base + 'winter-gifts.js').catch(() => {});
     const start3d = () => setTimeout(() => {
       (window.THREE ? Promise.resolve() : loadScript(THREE_URL))
         .then(() => loadScript(base + 'winter-3d.js'))

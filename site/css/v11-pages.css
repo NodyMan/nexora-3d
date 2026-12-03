@@ -149,6 +149,7 @@
 .est-result { position: sticky; top: 100px; padding: clamp(24px, 3vw, 36px); background: var(--paper); color: var(--dark); border-radius: 8px; }
 .est-result .label { color: #c2410c; }
 .est-result__empty { color: var(--dark-2); margin-bottom: 12px; }
+.estimator.has-result .est-result__empty { display: none; }
 .est-result__total { font: 900 clamp(72px, 7vw, 120px)/0.85 var(--cond); margin-bottom: 20px; }
 .est-result__total span { font: 500 13px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
 .est-result__parts { border-top: 1px solid var(--line-l); margin-bottom: 18px; }
@@ -211,6 +212,10 @@
 .chat__form { display: flex; align-items: flex-end; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
 .chat__form textarea { flex: 1; resize: none; max-height: 120px; padding: 12px 14px; background: var(--ink); color: var(--cream); border: 1px solid var(--line); border-radius: 10px; font: 400 15px/1.4 var(--sans); }
 .chat__form textarea:focus { outline: none; border-color: var(--accent); }
+/* one-line hint on narrow screens; no scrollbar inside the small box */
+.chat__form textarea { scrollbar-width: none; }
+.chat__form textarea::-webkit-scrollbar { display: none; }
+.chat__form textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat__send { flex: none; width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--accent); color: var(--ink); font-size: 20px; cursor: pointer; }
 .chat__note { padding: 0 14px 12px; font-size: 11px; color: var(--cream-3); }
 .chat__note a { color: var(--cream-2); }
