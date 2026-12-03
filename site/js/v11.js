@@ -15,7 +15,8 @@
      ====================================================================== */
   function field() {
     const canvas = $('.bg');
-    if (!canvas) return;
+    // Holiday design (js/winter.js) replaces the pixel field with its 3D scene.
+    if (!canvas || root.classList.contains('nx-winter')) return;
     const ctx = canvas.getContext('2d');
     const glow = $('.bg-glow');
     const CELL = 22;
@@ -56,8 +57,6 @@
       for (let i = ripples.length - 1; i >= 0; i--) if (now - ripples[i].t > 1800) ripples.splice(i, 1);
 
       ctx.clearRect(0, 0, w, h);
-      // Winter theme (js/winter.js): the calm pixels turn icy instead of cream.
-      const calm = root.classList.contains('nx-winter') ? '205,228,242' : '236,230,216';
       const idle = Math.min(1, (now - pointer.moved) / 2500);
       for (let y = 0; y < rows; y++) {
         const cy = y * CELL + CELL / 2;
@@ -90,7 +89,7 @@
           const off = (CELL - size) / 2;
           ctx.fillStyle = hot > 0.2
             ? `rgba(255,106,43,${Math.min(0.95, a * 1.6)})`
-            : `rgba(${calm},${Math.min(0.3, a)})`;
+            : `rgba(236,230,216,${Math.min(0.3, a)})`;
           ctx.fillRect(x * CELL + off, y * CELL + off, size, size);
         }
       }

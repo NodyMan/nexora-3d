@@ -1,58 +1,238 @@
 /* --------------------------------------------------------------------------
-   Nexora Studio — winter theme (December 2026 – 7 January 2027)
-   Turned on by js/winter.js, which adds html.nx-winter only inside the date
-   window, so outside it this file changes nothing.
-   Preview any time with ?winter=1, switch off with ?winter=0.
+   Nexora Studio — "Frost", the holiday design (1 December – 7 January)
+
+   js/winter.js adds html.nx-winter only inside the date window, so outside it
+   nothing in this file applies and the normal Nexora design is untouched.
+   Preview any day with ?winter=1, hide it with ?winter=0.
+
+   Look: a pale ice-blue sky with warm orange light, huge wide uppercase type,
+   frosted-glass cards and a WebGL scene of glossy voxel snowflakes
+   (js/winter-3d.js) floating behind the page.
    -------------------------------------------------------------------------- */
 
-:root { --nx-ice: #bfe0f2; --nx-wbar-h: 0px; }
+/* ===== Tokens ============================================================ */
+.nx-winter {
+  --fz-sky: #dfe5f1;
+  --fz-text: #0d1017;
+  --fz-accent-ink: #c2410c;           /* orange that stays readable at small sizes */
+  --fz-glass: rgba(255, 255, 255, .52);
+  --fz-glass-2: rgba(255, 255, 255, .74);
+  --fz-glass-line: rgba(255, 255, 255, .78);
+  --fz-shadow: 0 24px 60px rgba(52, 72, 120, .10);
+  --fz-wide: "Unbounded", "Arial", sans-serif;
 
-/* ---------- frost: a cold glow from the top of the screen ---------- */
-.nx-frost { display: none; }
-.nx-winter .nx-frost {
+  /* the site's own tokens, turned light (v11 pages and RU/UZ pages share the names) */
+  --ink: var(--fz-sky);
+  --ink-2: var(--fz-glass);
+  --ink-3: var(--fz-glass-2);
+  --paper: #11141b;
+  --cream: var(--fz-text);
+  --cream-2: rgba(13, 16, 23, .68);
+  --cream-3: rgba(13, 16, 23, .46);
+  --dark: #eef2f8;
+  --dark-2: rgba(238, 242, 248, .74);
+  --line: rgba(13, 16, 23, .12);
+  --line-l: rgba(238, 242, 248, .2);
+  --cond: var(--fz-wide);
+  --head: var(--fz-wide);
+  --serif: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+.nx-winter body { background: var(--fz-sky); color: var(--fz-text); }
+.nx-winter ::selection { background: var(--accent); color: var(--fz-text); }
+
+/* ===== Sky and 3D layers (created by winter.js) ========================== */
+.nx-sky, .nx-3d { display: none; }
+.nx-winter .nx-sky {
   display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(90% 55% at 50% -12%, rgba(143, 200, 235, .2), transparent 70%),
-    radial-gradient(60% 40% at 100% 0%, rgba(191, 224, 242, .07), transparent 70%),
-    linear-gradient(to top, rgba(191, 224, 242, .05), transparent 22%);
+    radial-gradient(38% 34% at 80% 18%, rgba(255, 178, 140, .55), transparent 70%),
+    radial-gradient(30% 30% at 8% 86%, rgba(255, 128, 76, .22), transparent 70%),
+    radial-gradient(46% 40% at 26% 6%, rgba(255, 255, 255, .85), transparent 70%),
+    radial-gradient(50% 50% at 60% 70%, rgba(176, 196, 236, .45), transparent 75%),
+    linear-gradient(180deg, #e9eef7 0%, #d8e0ef 55%, #ccd6ea 100%);
 }
-/* RU / UZ pages have no positioned main, so keep the tint under their text. */
-.nx-winter body:not([data-page]) .nx-frost { z-index: -1; }
+.nx-winter .nx-3d { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+  opacity: 0; transition: opacity 1.2s ease; }
+.nx-winter .nx-3d.is-on { opacity: 1; }
+/* RU / UZ pages have no positioned main, so their layers sit below the text. */
+.nx-winter body:not([data-page]) .nx-sky,
+.nx-winter body:not([data-page]) .nx-3d { z-index: -1; }
+/* the dark pixel field and its pointer glow are replaced by the 3D scene */
+.nx-winter .bg, .nx-winter .bg-glow { display: none; }
 
-/* ---------- snow ---------- */
-.nx-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; }
+/* ===== Type: wide, light, uppercase ===================================== */
+.nx-winter .cond, .nx-winter .hero__title, .nx-winter .doing__item, .nx-winter .marquee__row,
+.nx-winter .panel h3, .nx-winter .panel__year, .nx-winter .stack__card h3, .nx-winter .stack__card .stack__n,
+.nx-winter .figs dd, .nx-winter .person__ini, .nx-winter .hiring h3, .nx-winter .values h3, .nx-winter .way h3,
+.nx-winter .mail, .nx-winter .next__title, .nx-winter .curtain b, .nx-winter .profile__ini, .nx-winter .profile__name,
+.nx-winter .feature h3, .nx-winter .shot figcaption b, .nx-winter .post__body b, .nx-winter .booking__day b,
+.nx-winter .booking__picked, .nx-winter .est-step legend, .nx-winter .est-result__total, .nx-winter .chat__avatar,
+.nx-winter .top__brand, .nx-winter .drawer a {
+  font-family: var(--fz-wide); font-weight: 400; letter-spacing: -.035em; line-height: .98;
+}
+.nx-winter .hero__title { font-size: clamp(34px, min(8.4vw, calc(24svh - 56px)), 150px); line-height: .96; }
+.nx-winter .hero__title em { font-weight: 300; }
+.nx-winter .doing__item { font-size: clamp(30px, 5vw, 84px); color: rgba(13, 16, 23, .1); }
+.nx-winter .doing__item.is-on { color: var(--fz-text); }
+.nx-winter .marquee__row { font-size: clamp(32px, 4.6vw, 74px); font-weight: 300; }
+.nx-winter .panel h3 { font-size: clamp(22px, 2.3vw, 38px); line-height: 1.02; }
+.nx-winter .panel__year { font-size: clamp(44px, 6vw, 92px); }
+.nx-winter .stack__card h3 { font-size: clamp(34px, 6.2vw, 108px); }
+.nx-winter .stack__card .stack__n { font-size: clamp(24px, 2.4vw, 40px); }
+.nx-winter .case__name { font-size: clamp(44px, 6.4vw, 104px); }
+.nx-winter .figs dd { font-size: clamp(22px, 2.1vw, 34px); }
+.nx-winter .person__ini { font-size: clamp(64px, 7vw, 110px); }
+.nx-winter .hiring h3 { font-size: clamp(28px, 3.4vw, 56px); }
+.nx-winter .values h3 { font-size: clamp(20px, 2vw, 32px); }
+.nx-winter .way h3 { font-size: clamp(24px, 2.4vw, 38px); }
+.nx-winter .mail { font-size: clamp(18px, 3.3vw, 54px); overflow-wrap: anywhere; }
+.nx-winter .next__title { font-size: clamp(44px, 9.4vw, 166px); }
+.nx-winter .curtain b { font-size: clamp(40px, 8vw, 128px); }
+.nx-winter .profile__ini { font-size: clamp(70px, 9vw, 140px); }
+.nx-winter .profile__name { font-size: clamp(26px, 3.1vw, 52px); }
+.nx-winter .profile__name--long { font-size: clamp(20px, 2.5vw, 40px); }
+.nx-winter .chapter__title { font-size: clamp(28px, 3.5vw, 56px); }
+.nx-winter .feature h3 { font-size: clamp(17px, 1.5vw, 24px); }
+.nx-winter .shot figcaption b { font-size: 15px; }
+.nx-winter .post__body b { font-size: clamp(19px, 1.9vw, 30px); }
+.nx-winter .article__title { font-size: clamp(30px, 4.1vw, 70px); }
+.nx-winter .brief__title { font-size: clamp(28px, 3.2vw, 52px); }
+.nx-winter .thanks__title { font-size: clamp(28px, 3.4vw, 56px); }
+.nx-winter .booking__day b { font-size: 19px; }
+.nx-winter .booking__picked { font-size: 18px; }
+.nx-winter .booking__done h3 { font-size: clamp(24px, 2.8vw, 42px); }
+.nx-winter .est-step legend { font-size: clamp(19px, 1.8vw, 28px); }
+.nx-winter .est-result__total { font-size: clamp(42px, 4.2vw, 70px); }
+.nx-winter .chat__avatar { font-size: 13px; }
+.nx-winter .top__brand { font-size: 17px; letter-spacing: .02em; }
+.nx-winter .drawer a { font-size: clamp(32px, 8vw, 60px); }
+/* headings sized inline in the page builder */
+.nx-winter h2.cond[style] { font-size: clamp(32px, 5vw, 86px) !important; }
+@media (min-width: 861px) {
+  .nx-winter .track__head h2 { font-size: clamp(30px, min(4.2vw, 6.6vh), 72px) !important; }
+  .nx-winter .panel h3 { font-size: clamp(20px, min(2.3vw, 3.8vh), 38px); }
+  .nx-winter .panel__year { font-size: clamp(36px, min(6vw, 9vh), 92px); }
+}
+/* sentences: light grotesk instead of the serif */
+.nx-winter .serif, .nx-winter .statement__text, .nx-winter .faq summary, .nx-winter .stack__card p,
+.nx-winter .prose blockquote, .nx-winter .quote p, .nx-winter .profile__note { font-family: "Onest", system-ui, sans-serif; font-weight: 300; letter-spacing: -.02em; }
+.nx-winter .statement__text { font-size: clamp(28px, 4.2vw, 70px); line-height: 1.08; }
 
-/* ---------- countdown strip ---------- */
+/* small orange labels get a deeper orange so they stay readable on ice */
+.nx-winter .label, .nx-winter .panel__num, .nx-winter .person__role, .nx-winter .way small, .nx-winter .post__meta,
+.nx-winter .booking__step, .nx-winter .feature__n, .nx-winter .est-step legend span, .nx-winter .article__sign,
+.nx-winter .doing__item.is-on small, .nx-winter .facts dd a, .nx-winter .field__error,
+.nx-winter .eyebrow, .nx-winter .head .mono, .nx-winter .step .mono, .nx-winter .contact .mono, .nx-winter .work a { color: var(--fz-accent-ink); }
+
+/* ===== Header, drawer, curtain ========================================== */
+.nx-winter .top__brand img, .nx-winter .brand img { filter: brightness(.28) contrast(1.3); }
+.nx-winter .top.is-scrolled { background: rgba(240, 244, 250, .62); }
+.nx-winter body:not([data-page]) .top { background: rgba(240, 244, 250, .7); }
+.nx-winter .drawer { background: var(--fz-sky); color: var(--fz-text); }
+.nx-winter .curtain { color: var(--fz-text); }
+.nx-winter body[data-page="Contact"] .top:not(.is-scrolled) .top__brand { color: var(--fz-text); }
+
+/* ===== Everything that sits on orange keeps dark text ==================== */
+.nx-winter .btn--accent, .nx-winter .panel--accent, .nx-winter .stack__card:nth-child(4), .nx-winter .contact,
+.nx-winter .contact .hero__title, .nx-winter .contact .label, .nx-winter .pills input:checked + span,
+.nx-winter .opt input:checked + .opt__box, .nx-winter .booking__day[aria-pressed="true"],
+.nx-winter .booking__day[aria-pressed="true"] span, .nx-winter .booking__slot[aria-pressed="true"],
+.nx-winter .booking__done, .nx-winter .quote, .nx-winter .thanks, .nx-winter .thanks .label, .nx-winter .profile__ini,
+.nx-winter .chat__avatar, .nx-winter .chat__msg--user, .nx-winter .chat__msg--user a, .nx-winter .chat__send,
+.nx-winter .chat__launch, .nx-winter .panel--accent .panel__num, .nx-winter .profile__close:hover { color: var(--fz-text); }
+.nx-winter .chat__dot { background: var(--fz-text); }
+.nx-winter .panel--accent p, .nx-winter .contact .serif, .nx-winter .thanks .serif, .nx-winter .thanks .muted,
+.nx-winter .opt input:checked + .opt__box small { color: rgba(13, 16, 23, .72) !important; }
+.nx-winter .panel--accent .panel__year { -webkit-text-stroke-color: rgba(13, 16, 23, .45); }
+.nx-winter .btn--line, .nx-winter .thanks .btn--ghost { color: var(--fz-text); border-color: rgba(13, 16, 23, .3); }
+.nx-winter .cookie .btn--ghost, .nx-winter .est-result .btn--ghost { border-color: rgba(238, 242, 248, .35); }
+
+/* ===== Frosted glass surfaces ========================================== */
+.nx-winter .panel:not(.panel--accent):not(.panel--paper), .nx-winter .person, .nx-winter .feature, .nx-winter .form,
+.nx-winter .booking, .nx-winter .est-step, .nx-winter .way, .nx-winter .stack__card:nth-child(odd),
+.nx-winter .card, .nx-winter .checks li, .nx-winter .step, .nx-winter .work article, .nx-winter body:not([data-page]) .faq details {
+  background: var(--fz-glass);
+  border-color: var(--fz-glass-line);
+  box-shadow: var(--fz-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+}
+.nx-winter .panel, .nx-winter .person, .nx-winter .feature, .nx-winter .form, .nx-winter .booking, .nx-winter .est-step,
+.nx-winter .way, .nx-winter .stack__card, .nx-winter .case__media, .nx-winter .hiring, .nx-winter .est-result,
+.nx-winter .quote, .nx-winter .thanks { border-radius: 18px; }
+.nx-winter .stack__card:nth-child(3) { background: rgba(214, 226, 246, .7); }
+/* covered cards only shrink back; darkening them muddies the frosted glass */
+.nx-winter .stack__card { filter: none !important; }
+.nx-winter .checks li { border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent; border-color: var(--line); }
+.nx-winter body:not([data-page]) .checks li { border-radius: 14px; background: var(--fz-glass); border-color: var(--fz-glass-line); }
+.nx-winter .way:hover { background: var(--fz-text); color: var(--dark); }
+.nx-winter .way:hover p { color: var(--dark-2); }
+.nx-winter .way:hover small { color: var(--accent); }
+.nx-winter .case__media {
+  background-color: rgba(255, 255, 255, .45);
+  background-image: radial-gradient(rgba(13, 16, 23, .09) 1px, transparent 1px);
+  border: 1px solid var(--fz-glass-line);
+}
+.nx-winter .case__media img, .nx-winter .shot img, .nx-winter .work .pic img { box-shadow: 0 26px 50px rgba(40, 58, 100, .22); }
+.nx-winter .field input, .nx-winter .field textarea, .nx-winter .opt__box, .nx-winter .booking__day, .nx-winter .booking__slot,
+.nx-winter .chat__form textarea, .nx-winter .chat__msg--assistant { background: rgba(255, 255, 255, .7); }
+.nx-winter .profile { background: #eef2f8; }
+.nx-winter .profile__close { background: #eef2f8; }
+.nx-winter .profile::backdrop { background: rgba(190, 204, 230, .55); }
+.nx-winter .chat__panel { background: rgba(240, 244, 250, .9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 40px 80px rgba(40, 58, 100, .25); }
+.nx-winter .chat__head { background: rgba(255, 255, 255, .6); }
+.nx-winter .cookie { box-shadow: 0 30px 60px rgba(40, 58, 100, .3); }
+.nx-winter .next__fill { background: rgba(255, 255, 255, .45); }
+.nx-winter .marquee__row .o { -webkit-text-stroke-color: rgba(13, 16, 23, .55); }
+
+/* ===== RU / UZ pages (local.css) ======================================= */
+.nx-winter body:not([data-page]) h1, .nx-winter body:not([data-page]) h2, .nx-winter body:not([data-page]) h3,
+.nx-winter body:not([data-page]) .brand { font-weight: 400; letter-spacing: -.03em; line-height: 1.04; }
+.nx-winter body:not([data-page]) .brand { font-size: 16px; letter-spacing: .02em; }
+.nx-winter body:not([data-page]) .hero h1 { font-size: clamp(28px, 4.5vw, 64px); max-width: 18ch; }
+.nx-winter body:not([data-page]) .head h2 { font-size: clamp(22px, 2.8vw, 40px); }
+.nx-winter body:not([data-page]) .card h3, .nx-winter body:not([data-page]) .step h3 { font-size: 17px; line-height: 1.2; }
+.nx-winter body:not([data-page]) .work h3 { font-size: 20px; }
+.nx-winter body:not([data-page]) .contact h2 { font-size: clamp(22px, 3.2vw, 46px); }
+.nx-winter body:not([data-page]) .contact {
+  background: radial-gradient(60% 80% at 90% 10%, rgba(255, 170, 130, .45), transparent 70%), var(--fz-glass);
+  border-color: var(--fz-glass-line); box-shadow: var(--fz-shadow);
+}
+.nx-winter body:not([data-page]) .work .pic { background: rgba(214, 226, 246, .6); }
+.nx-winter body:not([data-page]) .btn--line:hover { background: rgba(255, 255, 255, .6); }
+@media (max-width: 560px) {
+  .nx-winter body:not([data-page]) .hero h1 { font-size: clamp(24px, 7vw, 34px); }
+}
+
+/* ===== New Year countdown strip ======================================== */
 .nx-wbar {
   position: relative; z-index: 61;
   display: flex; align-items: center; justify-content: center; gap: 14px;
   min-height: 32px; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
-  background: #0a1418; border-bottom: 1px solid rgba(191, 224, 242, .16);
-  color: rgba(236, 230, 216, .72);
+  background: rgba(245, 248, 252, .72); border-bottom: 1px solid rgba(13, 16, 23, .08);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: rgba(13, 16, 23, .7);
   font: 500 11px/1 "JetBrains Mono", ui-monospace, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase;
   transition: transform .5s cubic-bezier(.22, 1, .36, 1);
 }
-.nx-wbar__msg { display: flex; align-items: center; gap: 9px; min-width: 0; white-space: nowrap; }
-.nx-wbar__flake { flex: none; width: 13px; height: 13px; color: var(--nx-ice); }
-.nx-wbar__time { color: #ece6d8; font-variant-numeric: tabular-nums; }
-.nx-wbar__time b { color: #ff6a2b; font-weight: 500; }
+.nx-wbar__msg { display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0; white-space: nowrap; }
+.nx-wbar__flake { flex: none; width: 13px; height: 13px; color: #5b7fb8; }
+.nx-wbar__time { color: var(--fz-text, #0d1017); font-variant-numeric: tabular-nums; }
+.nx-wbar__time b { color: var(--fz-accent-ink, #c2410c); font-weight: 600; }
 .nx-wbar__toggle {
   flex: none; height: 22px; padding: 0 10px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(236, 230, 216, .18); background: none; color: rgba(236, 230, 216, .72);
+  border: 1px solid rgba(13, 16, 23, .18); background: none; color: rgba(13, 16, 23, .72);
   font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
-.nx-wbar__toggle:hover { color: #ece6d8; border-color: rgba(236, 230, 216, .45); }
+.nx-wbar__toggle:hover { color: #0d1017; border-color: rgba(13, 16, 23, .45); }
 .nx-wbar__toggle[hidden] { display: none; }
-
-/* Main site (v11): the header is fixed, so the strip is fixed above it and
-   both slide away together when the header hides on scroll. */
+/* main site: the header is fixed, so the strip is fixed above it and both
+   slide away together when the header hides on scroll */
 body[data-page] .nx-wbar { position: fixed; inset: 0 0 auto 0; }
-.nx-winter body[data-page] .top { top: var(--nx-wbar-h); }
+.nx-winter body[data-page] .top { top: var(--nx-wbar-h, 0px); }
+.nx-winter body[data-page] .top.is-hidden { transform: translateY(calc(-100% - var(--nx-wbar-h, 0px))); }
 body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(-100%); }
-.nx-winter body[data-page] .drawer { padding-top: calc(100px + var(--nx-wbar-h)); }
-
-/* RU / UZ pages: sticky header, the strip simply scrolls away above it. */
-
+.nx-winter body[data-page] .drawer { padding-top: calc(100px + var(--nx-wbar-h, 0px)); }
 @media (max-width: 520px) {
   .nx-wbar { gap: 10px; font-size: 10px; letter-spacing: .05em; }
   .nx-wbar__label-long { display: none; }
