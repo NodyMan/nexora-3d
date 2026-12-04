@@ -3,8 +3,10 @@
    Glossy voxel snowflakes, an ice pedestal and falling voxel snow, rendered
    with three.js into the fixed .nx-3d canvas behind the page. The scene
    drifts with the scroll (parallax), tilts towards the pointer and turns the
-   hero snowflake as you scroll. Loaded by winter.js only during the holiday
-   window. Reduced motion: one still frame, redrawn on scroll, no falling snow.
+   hero snowflake as you scroll. On the home pages the hero is the coming year
+   in gold voxels with snow on top. Red and gold baubles float down the page.
+   Loaded by winter.js only during the holiday window. Reduced motion: the
+   shapes stand still, but the snow keeps falling, slowly.
    -------------------------------------------------------------------------- */
 (() => {
   const THREE = window.THREE;
@@ -52,7 +54,8 @@
   /* ---------- materials ---------- */
   const snow = new THREE.MeshStandardMaterial({ color: 0xf6f8fc, roughness: 0.22, metalness: 0.05, envMapIntensity: 1.1 });
   const ice = new THREE.MeshStandardMaterial({ color: 0xc9dcf7, roughness: 0.12, metalness: 0.15, envMapIntensity: 1.3 });
-  const ember = new THREE.MeshStandardMaterial({ color: 0xff6a2b, roughness: 0.3, metalness: 0.1, emissive: 0xff4a10, emissiveIntensity: 0.18 });
+  const ember = new THREE.MeshStandardMaterial({ color: 0xc0121a, roughness: 0.42, metalness: 0.2, envMapIntensity: 0.55, emissive: 0x8a0a10, emissiveIntensity: 0.35 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xb4600a, roughness: 0.24, metalness: 0.85, envMapIntensity: 1.2, emissive: 0x7a2c00, emissiveIntensity: 0.3 });
 
   /* ---------- a rounded voxel ---------- */
   function roundedBox(size, radius, seg) {
@@ -125,15 +128,74 @@
     return group;
   }
 
-  /* ---------- the hero: a big flake on its ice floe ---------- */
+  // instanced voxels from [x, y, z] cells, several materials in one group
+  function voxels3(parts) {
+    const group = new THREE.Group(), m = new THREE.Matrix4();
+    parts.forEach(({ cells, mat, sy = 1, dy = 0 }) => {
+      if (!cells.length) return;
+      const mesh = new THREE.InstancedMesh(VOXEL, mat, cells.length);
+      mesh.frustumCulled = false;
+      cells.forEach(([x, y, z], i) => { m.makeScale(1, sy, 1).setPosition(x, y + dy, z); mesh.setMatrixAt(i, m); });
+      group.add(mesh);
+    });
+    return group;
+  }
+
+  // a Christmas bauble: a voxel ball with a cap and a loop
+  function bauble(body, cap) {
+    const ball = [];
+    for (let x = -3; x <= 3; x++) for (let y = -3; y <= 3; y++) for (let z = -3; z <= 3; z++) {
+      if (x * x + y * y + z * z <= 8.2) ball.push([x, y, z]);
+    }
+    return voxels3([{ cells: ball, mat: body }, { cells: [[0, 3, 0], [0, 4, 0], [-1, 5, 0], [1, 5, 0], [0, 6, 0]], mat: cap }]);
+  }
+
+  /* ---------- the coming year in gold voxels, snow on top ---------- */
+  const DIGITS = {
+    0: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+    1: ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+    2: ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
+    3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+    4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+    5: ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+    6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+    7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+    8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+    9: ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  };
+  const seeded = (i) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  function yearVoxels(text) {
+    const W = text.length * 6 - 1, flat = [];
+    [...text].forEach((ch, k) => (DIGITS[ch] || []).forEach((row, r) => [...row].forEach((c, cx) => {
+      if (c === '#') flat.push([k * 6 + cx - (W - 1) / 2, 3 - r]);
+    })));
+    const has = new Set(flat.map((c) => c.join(',')));
+    const body = [], caps = [];
+    flat.forEach(([x, y], i) => {
+      body.push([x, y, -0.5], [x, y, 0.5]);
+      if (!has.has(x + ',' + (y + 1)) && seeded(i + 40) > 0.2) caps.push([x, y + 1, -0.5], [x, y + 1, 0.5]);
+    });
+    const g = voxels3([{ cells: body, mat: gold }, { cells: caps, mat: snow, sy: 0.55, dy: -0.24 }]);
+    g.userData.box = { x: W / 2 + 0.5, y0: -3.5, y1: 4.5 };
+    return g;
+  }
+
+  const isHome = document.body.dataset.page === 'Home' || /^\/(ru|uz)\/(index\.html)?$/.test(location.pathname);
+  const today = new Date();
+  const YEAR = String(today.getMonth() === 0 ? today.getFullYear() : today.getFullYear() + 1);
+
+  /* ---------- the hero: a big flake on its ice floe (home: the year) ---------- */
   const hero = new THREE.Group();
   const heroFlake = voxels(FLAKE, snow, { depth: 2, accent: (x, y) => x === 0 && y === 0 });
-  heroFlake.scale.setScalar(0.62);
+  heroFlake.scale.setScalar(isHome ? 0.2 : 0.62);
+  const year = isHome ? yearVoxels(YEAR) : null;
+  if (year) { year.scale.setScalar(0.42); hero.add(year); }
   const floe = voxels(FLOE, ice, { plane: 'xz' });
   floe.scale.setScalar(0.5);
   floe.position.y = -5.6;
   const floe2 = voxels(FLOE.filter(([x, z]) => Math.abs(x) <= 3 && Math.abs(z) <= 3), snow, { plane: 'xz' });
   floe2.scale.setScalar(0.5); floe2.position.y = -5.1;
+  if (year) { floe.position.y = -4.6; floe2.position.y = -4.1; }
   hero.add(heroFlake, floe, floe2);
   scene.add(hero);
 
@@ -143,15 +205,16 @@
     () => voxels(FLAKE, snow, { depth: 1 }),
     () => voxels(FLAKE, ice, { depth: 1, accent: (x, y) => x === 0 && y === 0 }),
     () => voxels(STAIRS, snow, { depth: 2 }),
-    () => voxels([[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]], ember, { depth: 1 }),
+    () => bauble(ember, gold),
     () => voxels(FLOE.filter(([x, z]) => Math.abs(x) <= 2 && Math.abs(z) <= 2), ice, { plane: 'xz' }),
+    () => bauble(gold, ember),
   ];
-  const seeded = (i) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 16; i++) {
     const kind = i % kinds.length;
     const g = kinds[kind]();
-    const flake = kind <= 1;
-    g.scale.setScalar(flake ? 0.18 + seeded(i) * 0.22 : 0.35 + seeded(i + 3) * 0.3);
+    const flake = kind <= 1, ball = kind === 3 || kind === 5;
+    g.scale.setScalar(flake ? 0.18 + seeded(i) * 0.22 : ball ? 0.28 + seeded(i + 3) * 0.16 : 0.35 + seeded(i + 3) * 0.3);
+    if (ball) g.userData.ball = true;
     g.userData = { i, side: i % 2 ? 1 : -1, depth: -4 - seeded(i + 7) * 10, spin: (seeded(i + 9) - 0.5) * 0.6, phase: seeded(i + 1) * 6.28 };
     g.rotation.set(seeded(i + 2) * 1.2, seeded(i + 4) * 3, seeded(i + 5) * 0.8);
     floaters.push(g); scene.add(g);
@@ -171,8 +234,8 @@
     });
   }
   scene.add(bits);
-  let snowOn = !reduced;
-  bits.visible = snowOn;
+  let snowOn = true;
+  const fall = reduced ? 0.35 : 1;   // reduced motion: slow, gentle snow
 
   /* ---------- layout ---------- */
   let W = 0, H = 0, unit = 1, pageH = 0;
@@ -188,7 +251,8 @@
     pageH = document.documentElement.scrollHeight;
 
     // hero: right of the headline on wide screens, above it on phones
-    if (W >= 860) { hero.position.set(viewW * 0.24, viewH * 0.08, 0); hero.scale.setScalar(1); }
+    if (W >= 860) { hero.position.set(viewW * (year ? 0.285 : 0.24), viewH * 0.08, 0); hero.scale.setScalar(1); }
+    else if (year) { hero.position.set(0, viewH * 0.24, -2); hero.scale.setScalar(Math.min(0.78, viewW / 12.5)); }
     else { hero.position.set(viewW * 0.18, viewH * 0.2, -2); hero.scale.setScalar(0.62); }
 
     // floaters spread down the whole page, alternating sides, behind the text
@@ -229,6 +293,13 @@
     heroFlake.rotation.y = -0.5 + t * 0.35 + whirl + scrollS * 0.0024 + pointer.x * 0.5;
     heroFlake.rotation.x = -pointer.y * 0.35 + Math.sin(t * 0.6) * 0.06;
     heroFlake.position.y = Math.sin(t * 0.9) * 0.35;
+    if (year) {
+      // the year stays readable: it sways, it never turns its back
+      heroFlake.position.set(0, 3.6 + Math.sin(t * 0.9) * 0.25, -1);
+      year.rotation.y = Math.sin(t * 0.5) * 0.22 + pointer.x * 0.45 + Math.min(0.6, scrollS * 0.0008);
+      year.rotation.x = -pointer.y * 0.25 + Math.sin(t * 0.7) * 0.04;
+      year.position.y = -0.7 + Math.sin(t * 0.9 + 1) * 0.22;
+    }
     floe.rotation.y = -t * 0.08; floe2.rotation.y = t * 0.12;
 
     floaters.forEach((g) => {
@@ -236,18 +307,16 @@
       g.position.x = d.baseX + Math.sin(t * 0.4 + d.phase) * 0.6;
       g.position.y = d.baseY + Math.sin(t * 0.7 + d.phase) * 0.5;
       g.rotation.y += d.spin * 0.01 * dt * (reduced ? 0 : 1);
-      g.rotation.z = Math.sin(t * 0.3 + d.phase) * 0.25;
+      g.rotation.z = Math.sin(t * 0.3 + d.phase) * (d.ball ? 0.12 : 0.25);
     });
 
     if (snowOn) {
       const cy = camera.position.y;
       flakes.forEach((f, i) => {
-        if (!reduced) {
-          f.y -= f.v * dt * 2.2 * (1 + gust * 2.5);
-          f.ph += 0.01 * dt;
-          f.x += Math.sin(f.ph) * 0.008 * dt * (1 + gust * 6);
-          f.r += 0.01 * dt;
-        }
+        f.y -= f.v * dt * 2.2 * fall * (1 + gust * 2.5);
+        f.ph += 0.01 * dt * fall;
+        f.x += Math.sin(f.ph) * 0.008 * dt * fall * (1 + gust * 6);
+        f.r += 0.01 * dt * fall;
         // keep each flake inside the box that follows the camera
         if (f.y < cy - box.h / 2) f.y += box.h;
         if (f.y > cy + box.h / 2) f.y -= box.h;
@@ -266,13 +335,8 @@
   let raf = 0;
   const loop = (now) => { raf = requestAnimationFrame(loop); if (!document.hidden) frame(now); };
   layout();
-  if (reduced) {
-    frame(performance.now());
-    addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true });
-  } else {
-    raf = requestAnimationFrame(loop);
-  }
-  addEventListener('resize', () => { layout(); if (reduced) frame(performance.now()); });
+  raf = requestAnimationFrame(loop);
+  addEventListener('resize', layout);
   // page height changes as fonts and images load
   addEventListener('load', layout);
   if (window.ResizeObserver) new ResizeObserver(() => { const h = document.documentElement.scrollHeight; if (Math.abs(h - pageH) > 50) layout(); }).observe(document.body);
@@ -280,8 +344,21 @@
   requestAnimationFrame(() => canvas.classList.add('is-on'));
 
   window.nxFrost = {
-    setSnow(on) { snowOn = on && !reduced; bits.visible = snowOn; if (reduced) frame(performance.now()); },
+    setSnow(on) { snowOn = on; bits.visible = snowOn; },
     flurry() { if (!reduced) gust = 1; },
+    // where the year sits on screen, for the fireworks click (null off the home pages)
+    yearRect() {
+      if (!year) return null;
+      const b = year.userData.box, v = new THREE.Vector3();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      year.updateWorldMatrix(true, false);
+      for (const x of [-b.x, b.x]) for (const y of [b.y0, b.y1]) for (const z of [-1, 1]) {
+        v.set(x, y, z).applyMatrix4(year.matrixWorld).project(camera);
+        const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * H;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+      return { left: x0, top: y0, right: x1, bottom: y1 };
+    },
   };
   document.dispatchEvent(new CustomEvent('nxfrost:ready'));
 })();

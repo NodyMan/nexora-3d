@@ -14,7 +14,8 @@
 .nx-winter {
   --fz-sky: #dfe5f1;
   --fz-text: #0d1017;
-  --fz-accent-ink: #c2410c;           /* orange that stays readable at small sizes */
+  --fz-accent-ink: #b42318;           /* festive red that stays readable at small sizes */
+  --fz-festive: linear-gradient(115deg, #ff4f3a 0%, #ff8a2e 48%, #ffc94d 100%);   /* red to gold */
   --fz-glass: rgba(255, 255, 255, .52);
   --fz-glass-2: rgba(255, 255, 255, .74);
   --fz-glass-line: rgba(255, 255, 255, .78);
@@ -39,7 +40,7 @@
   color-scheme: light;
 }
 .nx-winter body { background: var(--fz-sky); color: var(--fz-text); }
-.nx-winter ::selection { background: var(--accent); color: var(--fz-text); }
+.nx-winter ::selection { background: #ffd166; color: var(--fz-text); }
 
 /* ===== Sky and 3D layers (created by winter.js) ========================== */
 .nx-sky, .nx-3d { display: none; }
@@ -244,7 +245,7 @@
 body[data-page] .nx-wbar { position: fixed; inset: 0 0 auto 0; }
 .nx-winter body[data-page] .top { top: var(--nx-wbar-h, 0px); }
 .nx-winter body[data-page] .top.is-hidden { transform: translateY(calc(-100% - var(--nx-wbar-h, 0px))); }
-body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(-100%); }
+body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(calc(-100% - 30px)); }   /* the lights go too */
 .nx-winter body[data-page] .drawer { padding-top: calc(100px + var(--nx-wbar-h, 0px)); }
 @media (max-width: 520px) {
   .nx-wbar { gap: 10px; font-size: 10px; letter-spacing: .05em; }
@@ -336,4 +337,59 @@ body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(-100%); }
 @media (prefers-reduced-motion: reduce) {
   .nx-gift { animation: none; }
   .nx-gift, .nx-giftbox__lid, .nx-gtoast { transition: none; }
+}
+
+/* ===== New Year: red and gold, lights, fireworks (js/winter-festive.js) == */
+.nx-winter .btn--accent, .nx-winter .chat__launch, .nx-winter .chat__send {
+  background: var(--fz-festive); background-size: 170% 100%; background-position: 0% 50%;
+  box-shadow: 0 10px 24px rgba(229, 50, 43, .2);
+  transition: background-position .6s ease, box-shadow .3s ease, translate .2s ease, transform .2s ease;
+}
+.nx-winter .btn--accent:hover, .nx-winter .chat__launch:hover, .nx-winter .chat__send:hover {
+  background-position: 100% 50%; box-shadow: 0 14px 30px rgba(243, 178, 60, .38);
+}
+/* the contact page's header button stays dark until the page scrolls */
+.nx-winter body[data-page="Contact"] .top:not(.is-scrolled) .btn--accent { background: var(--fz-text); color: #eef2f8; box-shadow: none; }
+/* the highlighted word in big headings: red into gold */
+.nx-winter .hero__title em .sl > span, .nx-winter .hero__title em:not(:has(.sl)) {
+  background: linear-gradient(100deg, #d42a2a 0%, #ef5b2a 45%, #e39a12 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nx-winter .nx-wbar__gifts.is-done { background: var(--fz-festive); border-color: transparent; }
+
+/* string lights under the countdown strip */
+.nx-lights { position: absolute; left: 0; right: 0; top: 100%; height: 28px; pointer-events: none; }
+.nx-lights svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.nx-lights__wire { fill: none; stroke: rgba(28, 36, 48, .55); stroke-width: 1.2; }
+.nx-bulb { position: absolute; width: 8px; height: 13px; margin-left: -4px; transform-origin: 50% 0; transform: rotate(var(--r, 0deg)); }
+.nx-bulb::before { content: ""; position: absolute; left: 2px; top: 0; width: 4px; height: 3px; border-radius: 1px; background: #3a4150; }
+.nx-bulb::after {
+  content: ""; position: absolute; left: 0; top: 2.5px; width: 8px; height: 10.5px;
+  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 14%, var(--c) 52%);
+  box-shadow: 0 0 6px 1px var(--c), 0 0 16px 4px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: nx-twinkle 2.1s ease-in-out infinite; animation-delay: inherit;
+}
+@keyframes nx-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; box-shadow: 0 0 2px 0 var(--c); }
+}
+
+/* fireworks layer, under the header */
+.nx-fireworks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 59; pointer-events: none; }
+.nx-over-year, .nx-over-year body { cursor: pointer; }
+
+/* the year in gold when the 3D scene can't run */
+.nx-year {
+  position: absolute; z-index: 0; top: calc(var(--nx-wbar-h, 0px) + 96px); right: 4vw; pointer-events: none;
+  font: 500 clamp(80px, 22vw, 340px)/.9 "Unbounded", "Arial", sans-serif; letter-spacing: -.05em;
+  background: linear-gradient(160deg, #ffd166 0%, #f3b23c 45%, #d4861c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 18px 30px rgba(180, 110, 20, .25));
+}
+body:not([data-page]) .nx-year { top: 24px; opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-bulb::after { animation: none; }
+  .nx-winter .btn--accent, .nx-winter .chat__launch, .nx-winter .chat__send { transition: none; }
 }

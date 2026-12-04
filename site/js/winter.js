@@ -6,9 +6,10 @@
 
    It adds html.nx-winter (css/winter.css restyles every page from that class),
    loads the wide display font, adds the ice sky, the New Year countdown strip,
-   the 3D scene (three.js + js/winter-3d.js) and the hidden gifts
-   (js/winter-gifts.js). Falling snow can be switched off from the strip; the
-   choice is kept per browser.
+   the 3D scene (three.js + js/winter-3d.js), the hidden gifts
+   (js/winter-gifts.js) and the festive extras: string lights, fireworks and
+   red-and-gold buttons (js/winter-festive.js). Falling snow can be switched
+   off from the strip; the choice is kept per browser.
    -------------------------------------------------------------------------- */
 (() => {
   const root = document.documentElement;
@@ -19,7 +20,6 @@
   if (param === '0' || (!inSeason && param !== '1')) return;
 
   root.classList.add('nx-winter');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const here = (document.currentScript && document.currentScript.src) || '/js/winter.js';
   const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 
@@ -45,7 +45,7 @@
     get() { try { return localStorage.getItem('nx-winter-snow'); } catch (e) { return null; } },
     set(v) { try { localStorage.setItem('nx-winter-snow', v); } catch (e) { /* private mode */ } },
   };
-  let snowOn = !reduced && store.get() !== 'off';
+  let snowOn = store.get() !== 'off';
 
   const FLAKE = '<svg class="nx-wbar__flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">'
     + '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>'
@@ -96,7 +96,10 @@
     const tick = () => {
       const left = target - new Date();
       if (left <= 0) {
-        if (!celebrating) { celebrating = true; label.textContent = t.happy; time.textContent = ''; }
+        if (!celebrating) {
+          celebrating = true; label.textContent = t.happy; time.textContent = '';
+          document.dispatchEvent(new CustomEvent('nx:newyear'));
+        }
         return;
       }
       const s = Math.floor(left / 1000);
@@ -110,8 +113,7 @@
     setHeight();
     addEventListener('resize', setHeight);
 
-    // Snow toggle (not shown when the visitor prefers reduced motion).
-    toggle.hidden = reduced;
+    // Snow toggle.
     const syncToggle = () => {
       toggle.textContent = snowOn ? t.snowOff : t.snowOn;
       toggle.setAttribute('aria-pressed', String(!snowOn));
@@ -131,6 +133,8 @@
     const base = here.replace(/winter\.js(\?.*)?$/, '');
     // Hidden New Year gifts, one per page, with a counter in the strip.
     loadScript(base + 'winter-gifts.js').catch(() => {});
+    // String lights, fireworks and the other New Year touches.
+    loadScript(base + 'winter-festive.js').catch(() => {});
     const start3d = () => setTimeout(() => {
       (window.THREE ? Promise.resolve() : loadScript(THREE_URL))
         .then(() => loadScript(base + 'winter-3d.js'))
