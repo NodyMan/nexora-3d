@@ -120,6 +120,7 @@ html[data-design="editorial"] .case__media { background-image: radial-gradient(r
 html[data-design="editorial"] .case__media img, html[data-design="editorial"] .shot img { box-shadow: 0 24px 50px rgba(20, 20, 18, .16); }
 html[data-design="editorial"] .btn--line { border-color: rgba(239, 233, 220, .45); }
 html[data-design="editorial"] .btn--line:hover { background: rgba(239, 233, 220, .12); }
+html[data-design="editorial"] button.btn--ghost { background: transparent; }
 html[data-design="editorial"] :is(.thanks, .est-result, .cookie) .btn--ghost { border-color: rgba(239, 233, 220, .35); }
 html[data-design="editorial"] .panel--accent .panel__year { -webkit-text-stroke-color: rgba(239, 233, 220, .5); }
 html[data-design="editorial"] body[data-page="Contact"] .top:not(.is-scrolled) .top__nav a { color: rgba(239, 233, 220, .8); }
