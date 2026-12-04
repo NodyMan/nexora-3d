@@ -25,12 +25,13 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Doto:wght@700;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Onest:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="./css/v11.css" />
   <link rel="stylesheet" href="./css/v11-pages.css" />
-  <link rel="stylesheet" href="./css/winter.css" />
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./css/gl.css" />
+  <script>(function(d){d.classList.add('js');try{if(/[?&]motion=1/.test(location.search))sessionStorage.setItem('nx-motion','1');var q=/[?&]design=(\w*)/.exec(location.search);if(q)localStorage.setItem('nx-design',q[1]);var ds=localStorage.getItem('nx-design');if(/^(particles|glass|editorial)$/.test(ds))d.setAttribute('data-design',ds);if(sessionStorage.getItem('nx-v11-curtain')==='1')d.classList.add('is-arriving');else if(!sessionStorage.getItem('nx-seen')&&(!matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('nx-motion')==='1')&&!/[?&]gl=0/.test(location.search))d.classList.add('is-loading')}catch(e){}})(document.documentElement);</script>
   <script defer src="./js/winter.js"></script>
   <script defer src="./js/vendor/gsap.min.js"></script>
   <script defer src="./js/vendor/ScrollTrigger.min.js"></script>
   <script defer src="./js/vendor/lenis.min.js"></script>
+  <script defer src="./js/gl.js"></script>
   <script defer src="./js/v11.js"></script>
   <script defer src="./js/v11-widgets.js"></script>
   <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
@@ -84,6 +85,7 @@
     </a>
   </main>
   <footer class="foot">
+    <div class="foot__mark" aria-hidden="true">Nexora</div>
     <div class="wrap foot__grid">
       <span>© 2026 Nexora Studio · Fergana, Uzbekistan</span>
       <nav aria-label="Footer"><a href="/ru/" hreflang="ru" lang="ru">Русский</a><a href="/uz/" hreflang="uz" lang="uz">O‘zbekcha</a><a href="./journal.html" data-name="Journal">Journal</a><a href="./estimate.html" data-name="Estimate">Estimate a timeline</a><a href="mailto:support@nexorastudio.world">support@nexorastudio.world</a><a href="https://t.me/nexorastudio_admin" target="_blank" rel="noopener">Telegram</a><a href="./portal.html">Client portal</a><a href="./privacy.html" data-name="Privacy">Privacy & cookies</a></nav>

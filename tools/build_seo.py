@@ -214,8 +214,10 @@ def head(lang, key):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" />
   <link rel="stylesheet" href="/css/local.css" />
-  <link rel="stylesheet" href="/css/winter.css" />
+  <link rel="stylesheet" href="/css/gl.css" />
+  <script>(function(d){{d.classList.add('js');try{{var q=/[?&]design=(\w*)/.exec(location.search);if(q)localStorage.setItem('nx-design',q[1]);var ds=localStorage.getItem('nx-design');if(/^(particles|glass)$/.test(ds))d.setAttribute('data-design',ds);}}catch(e){{}}}})(document.documentElement);</script>
   <script defer src="/js/winter.js"></script>
+  <script defer src="/js/gl.js"></script>
   {jsonld({"@context": "https://schema.org", "@graph": graph})}
 </head>
 '''

@@ -3,7 +3,8 @@
 // the pages stay fully readable and static.
 (() => {
   const root = document.documentElement;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // sessionStorage nx-motion (set by ?motion=1) forces full motion for QA in panes that emulate reduced motion.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches && (() => { try { return sessionStorage.getItem('nx-motion') !== '1'; } catch (e) { return true; } })();
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const pointer = { x: innerWidth * 0.7, y: innerHeight * 0.4, tx: innerWidth * 0.7, ty: innerHeight * 0.4, moved: 0 };
@@ -16,7 +17,9 @@
   function field() {
     const canvas = $('.bg');
     // Holiday design (js/winter.js) replaces the pixel field with its 3D scene.
-    if (!canvas || root.classList.contains('nx-winter')) return;
+    // WebGL layer (js/gl.js) draws its own scene; it calls window.__nxField if it can't.
+    if (!canvas || root.classList.contains('nx-winter') || root.classList.contains('gl') || canvas.dataset.on) return;
+    canvas.dataset.on = '1';
     const ctx = canvas.getContext('2d');
     const glow = $('.bg-glow');
     const CELL = 22;
@@ -169,13 +172,31 @@
   function transitions(gsap) {
     const curtain = $('.curtain');
     const word = $('b', curtain);
+    // WebGL veil from js/gl.js when it is available; otherwise the apricot curtain.
+    const veil = window.NXVeil && window.NXVeil.ok ? window.NXVeil : null;
     // Replace the CSS translateY(100%) (which GSAP would read as pixels) with a percent offset.
-    gsap.set(curtain, { y: 0, yPercent: 100 });
+    gsap.set(curtain, { y: 0, yPercent: veil ? 0 : 100 });
     let came = false;
     try { came = sessionStorage.getItem('nx-v11-curtain') === '1'; sessionStorage.removeItem('nx-v11-curtain'); } catch {}
 
     const intro = () => document.dispatchEvent(new Event('nx:intro'));
-    if (came) {
+    if (veil) {
+      if (came) {
+        word.textContent = document.body.dataset.page || '';
+        veil.p = 1;
+        gsap.set(word, { opacity: 1, yPercent: 0 });
+        gsap.timeline({ delay: 0.12 })
+          .to(word, { yPercent: -70, opacity: 0, duration: 0.4, ease: 'power3.in' })
+          .to(veil, { p: 2, duration: 1.15, ease: 'power3.inOut' }, '-=0.2')
+          .add(intro, '-=0.75');
+      } else if (root.classList.contains('is-loading')) {
+        veil.p = 1;
+        veil.preload().then(() => gsap.timeline().to(veil, { p: 2, duration: 1.3, ease: 'power3.inOut' }).add(intro, '-=0.8'));
+      } else {
+        intro();
+      }
+    } else if (came) {
+      root.classList.remove('is-arriving', 'is-loading');
       word.textContent = document.body.dataset.page || '';
       gsap.set(curtain, { yPercent: 0 }); gsap.set(word, { opacity: 1 });
       gsap.timeline()
@@ -183,6 +204,7 @@
         .to(curtain, { yPercent: -100, duration: 0.7, ease: 'expo.inOut' }, '-=0.1')
         .add(intro, '-=0.45');
     } else {
+      root.classList.remove('is-arriving', 'is-loading');
       gsap.set(curtain, { yPercent: 100 });
       intro();
     }
@@ -196,6 +218,12 @@
       word.textContent = a.dataset.name || a.textContent.trim().replace(/[→↗+]/g, '').trim();
       try { sessionStorage.setItem('nx-v11-curtain', '1'); } catch {}
       prefetch(url.href);
+      if (veil) {
+        gsap.timeline({ onComplete: () => { location.href = url.href; } })
+          .fromTo(veil, { p: 0 }, { p: 1, duration: 0.85, ease: 'power3.inOut' })
+          .fromTo(word, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.35, ease: 'power3.out' }, '-=0.3');
+        return;
+      }
       gsap.timeline({ onComplete: () => { location.href = url.href; } })
         .fromTo(curtain, { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: 'expo.inOut' })
         .fromTo(word, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.25, ease: 'power3.out' }, '-=0.2');
@@ -218,7 +246,10 @@
     };
     document.addEventListener('pointerover', warm, { passive: true });
     document.addEventListener('touchstart', warm, { passive: true });
-    addEventListener('pageshow', (e) => { if (e.persisted) gsap.set(curtain, { yPercent: 100 }); });
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      if (veil) { veil.p = 0; gsap.set(word, { opacity: 0 }); } else gsap.set(curtain, { yPercent: 100 });
+    });
   }
 
   /* ======================================================================
@@ -388,13 +419,14 @@
      Boot
      ====================================================================== */
   function boot() {
+    window.__nxField = field;
     field();
     header();
     addEventListener('scroll', (() => { let y = scrollY; return () => { scrollVel += (scrollY - y) * 0.15; y = scrollY; }; })(), { passive: true });
 
     const { gsap, ScrollTrigger, Lenis } = window;
     profiles(gsap);
-    if (!gsap || !ScrollTrigger) return; // static, readable pages
+    if (!gsap || !ScrollTrigger) { root.classList.remove('is-arriving', 'is-loading'); return; } // static, readable pages
     gsap.registerPlugin(ScrollTrigger);
     root.classList.add('motion');
 

@@ -1,0 +1,47 @@
+/* --------------------------------------------------------------------------
+   Nexora Studio — New Year touches (added by js/winter.js, 1 Dec – 7 Jan)
+   A slim countdown strip with a snow switch, styled for the dark WebGL
+   design. The snow itself falls in the WebGL scene (js/gl.js).
+   The full "Frost" design (?winter=1) uses css/winter.css instead.
+   -------------------------------------------------------------------------- */
+.nx-wbar {
+  position: relative; z-index: 61;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  min-height: 30px; padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(12, 16, 15, .62); border-bottom: 1px solid rgba(236, 230, 216, .1);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: rgba(236, 230, 216, .62);
+  font: 500 10.5px/1 "JetBrains Mono", ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.nx-wbar__msg { display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0; white-space: nowrap; }
+.nx-wbar__flake { flex: none; width: 12px; height: 12px; color: #ff6a2b; animation: nx-flake 8s linear infinite; }
+@keyframes nx-flake { to { transform: rotate(360deg); } }
+.nx-wbar__time { color: #ece6d8; font-variant-numeric: tabular-nums; }
+.nx-wbar__time b { color: #ff6a2b; font-weight: 600; }
+.nx-wbar__toggle {
+  position: relative; flex: none; height: 21px; padding: 0 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(236, 230, 216, .2); background: none; color: rgba(236, 230, 216, .75);
+  font: inherit; letter-spacing: inherit; text-transform: inherit; transition: border-color .2s, color .2s, background .2s;
+}
+.nx-wbar__toggle::after { content: ""; position: absolute; inset: -6px -3px; }
+.nx-wbar__toggle:hover { color: #0c100f; background: #ece6d8; border-color: #ece6d8; }
+.nx-wbar__toggle[hidden] { display: none; }
+
+/* main site: the header is fixed, so the strip is fixed above it and both
+   slide away together when the header hides on scroll */
+body[data-page] .nx-wbar { position: fixed; inset: 0 0 auto 0; }
+.nx-festive body[data-page] .top { top: var(--nx-wbar-h, 0px); }
+.nx-festive body[data-page] .top.is-hidden { transform: translateY(calc(-100% - var(--nx-wbar-h, 0px))); }
+body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(-100%); }
+.nx-festive body[data-page] .drawer { padding-top: calc(100px + var(--nx-wbar-h, 0px)); }
+.nx-festive body[data-page] .hero { padding-top: calc(110px + var(--nx-wbar-h, 0px)); }
+
+@media (max-width: 520px) {
+  .nx-wbar { gap: 10px; font-size: 10px; letter-spacing: .05em; }
+  .nx-wbar__label-long { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-wbar { transition: none; }
+  .nx-wbar__flake { animation: none; }
+}

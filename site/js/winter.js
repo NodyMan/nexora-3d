@@ -1,8 +1,13 @@
 /* --------------------------------------------------------------------------
-   Nexora Studio — "Frost", the holiday design
-   Active from 1 December to 7 January (visitor's local time). Outside that
-   window this script does nothing, so the normal design comes back by itself.
-   ?winter=1 previews it any day, ?winter=0 hides it for that visit.
+   Nexora Studio — New Year touches
+   From 1 December to 7 January (visitor's local time) this adds a light
+   festive layer on top of the WebGL design: the countdown strip and a snow
+   switch (the snow itself falls in the WebGL scene, js/gl.js).
+   Styles: css/festive.css, added by this script.
+   ?winter=1 shows the full "Frost" holiday design instead (described
+   below), any day; ?winter=0 hides everything for that visit.
+
+   Frost:
 
    It adds html.nx-winter (css/winter.css restyles every page from that class),
    loads the wide display font, adds the ice sky, the New Year countdown strip,
@@ -18,16 +23,22 @@
   const param = new URLSearchParams(location.search).get('winter');
   const inSeason = m === 11 || (m === 0 && d <= 7);
   if (param === '0' || (!inSeason && param !== '1')) return;
+  const full = param === '1';
 
-  root.classList.add('nx-winter');
   const here = (document.currentScript && document.currentScript.src) || '/js/winter.js';
+  const base = here.replace(/winter\.js(\?.*)?$/, '');
   const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  const css = (href) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.append(l); };
 
-  // Wide display face (Latin + Cyrillic) for the frosted headings.
-  const font = document.createElement('link');
-  font.rel = 'stylesheet';
-  font.href = 'https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&display=swap';
-  document.head.append(font);
+  if (full) {
+    root.classList.add('nx-winter');
+    css(base.replace(/js\/$/, 'css/') + 'winter.css');
+    // Wide display face (Latin + Cyrillic) for the frosted headings.
+    css('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&display=swap');
+  } else {
+    root.classList.add('nx-festive');
+    css(base.replace(/js\/$/, 'css/') + 'festive.css');
+  }
 
   // New Year being counted down to (or just celebrated, 1–7 January).
   const year = m === 0 ? now.getFullYear() : now.getFullYear() + 1;
@@ -46,8 +57,10 @@
     set(v) { try { localStorage.setItem('nx-winter-snow', v); } catch (e) { /* private mode */ } },
   };
   let snowOn = store.get() !== 'off';
+  const tellSnow = () => { root.dataset.snow = snowOn ? 'on' : 'off'; document.dispatchEvent(new Event('nx:snow')); };
+  if (!full) tellSnow();
 
-  const FLAKE = '<svg class="nx-wbar__flake" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">'
+  const FLAKE = '<svg class="nx-wbar__flake" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">'
     + '<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>'
     + '<path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.2l3.4-.9-.9-3.4M20.4 13.8l-3.4.9.9 3.4M6.1 18.1l.9-3.4-3.4-.9M17.9 5.9l-.9 3.4 3.4.9"/></svg>';
 
@@ -69,7 +82,7 @@
     const scene = document.createElement('canvas');
     scene.className = 'nx-3d';
     scene.setAttribute('aria-hidden', 'true');
-    body.prepend(sky, scene);
+    if (full) body.prepend(sky, scene);
 
     // Countdown strip.
     const bar = document.createElement('div');
@@ -81,7 +94,7 @@
       + '<span class="nx-wbar__time"></span></p>'
       + '<button class="nx-wbar__toggle" type="button"></button>';
     const skip = body.querySelector('.skip');
-    if (skip) skip.after(bar); else scene.after(bar);
+    if (skip) skip.after(bar); else body.prepend(bar);
 
     const label = bar.querySelector('.nx-wbar__label');
     const long = bar.querySelector('.nx-wbar__label-long');
@@ -112,6 +125,8 @@
     const setHeight = () => { root.style.setProperty('--nx-wbar-h', bar.offsetHeight + 'px'); syncLabel(); };
     setHeight();
     addEventListener('resize', setHeight);
+    // The strip's stylesheet loads after it is built; keep the height in step.
+    if ('ResizeObserver' in window) new ResizeObserver(setHeight).observe(bar);
 
     // Snow toggle.
     const syncToggle = () => {
@@ -124,13 +139,14 @@
       store.set(snowOn ? 'on' : 'off');
       syncToggle();
       if (window.nxFrost) window.nxFrost.setSnow(snowOn);
+      if (!full) tellSnow();
     });
     document.addEventListener('nxfrost:ready', () => window.nxFrost.setSnow(snowOn));
+    if (!full) return;
 
     // 3D scene, started after the page has loaded so it never holds up the
     // intro animation. If WebGL or the CDN is unavailable, the CSS sky still
     // carries the look.
-    const base = here.replace(/winter\.js(\?.*)?$/, '');
     // Hidden New Year gifts, one per page, with a counter in the strip.
     loadScript(base + 'winter-gifts.js').catch(() => {});
     // String lights, fireworks and the other New Year touches.
