@@ -195,7 +195,6 @@
   floe.position.y = -5.6;
   const floe2 = voxels(FLOE.filter(([x, z]) => Math.abs(x) <= 3 && Math.abs(z) <= 3), snow, { plane: 'xz' });
   floe2.scale.setScalar(0.5); floe2.position.y = -5.1;
-  if (year) { floe.position.y = -4.6; floe2.position.y = -4.1; }
   hero.add(heroFlake, floe, floe2);
   scene.add(hero);
 
@@ -253,6 +252,8 @@
     // hero: right of the headline on wide screens, above it on phones
     if (W >= 860) { hero.position.set(viewW * (year ? 0.285 : 0.24), viewH * 0.08, 0); hero.scale.setScalar(1); }
     else if (year) { hero.position.set(0, viewH * 0.24, -2); hero.scale.setScalar(Math.min(0.78, viewW / 12.5)); }
+    // phones: the ice floe tucks in closer under the year, clear of the text below
+    if (year) { const narrow = W < 860; floe.position.y = narrow ? -3.7 : -4.6; floe2.position.y = narrow ? -3.2 : -4.1; }
     else { hero.position.set(viewW * 0.18, viewH * 0.2, -2); hero.scale.setScalar(0.62); }
 
     // floaters spread down the whole page, alternating sides, behind the text

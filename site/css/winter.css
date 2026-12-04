@@ -240,6 +240,9 @@
 }
 .nx-wbar__toggle:hover { color: #0d1017; border-color: rgba(13, 16, 23, .45); }
 .nx-wbar__toggle[hidden] { display: none; }
+/* small chips, finger-sized hit area */
+.nx-wbar__toggle, .nx-wbar__gifts { position: relative; }
+.nx-wbar__toggle::after, .nx-wbar__gifts::after { content: ""; position: absolute; inset: -6px -3px; }
 /* main site: the header is fixed, so the strip is fixed above it and both
    slide away together when the header hides on scroll */
 body[data-page] .nx-wbar { position: fixed; inset: 0 0 auto 0; }
@@ -277,7 +280,11 @@ body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(calc(-100
   55% { transform: translateY(-5px) rotate(4deg); }
   70% { transform: translateY(0) rotate(0deg); }
 }
-@media (max-width: 560px) { .nx-gift { width: 30px; height: 30px; bottom: 16px; } }
+@media (max-width: 560px) {
+  .nx-gift { width: 30px; height: 30px; bottom: 16px; }
+  /* the round chat button sits bottom-right, so gifts go left on phones */
+  .nx-gift--right { right: auto; left: max(16px, 3.5%); }
+}
 
 .nx-confetti { position: fixed; inset: 0; z-index: 120; pointer-events: none; overflow: hidden; }
 .nx-confetti i { position: absolute; display: block; border-radius: 1px; }
@@ -345,6 +352,7 @@ body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(calc(-100
   box-shadow: 0 10px 24px rgba(229, 50, 43, .2);
   transition: background-position .6s ease, box-shadow .3s ease, translate .2s ease, transform .2s ease;
 }
+.nx-winter .chat__launch { box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 12px 28px rgba(150, 40, 20, .3); }
 .nx-winter .btn--accent:hover, .nx-winter .chat__launch:hover, .nx-winter .chat__send:hover {
   background-position: 100% 50%; box-shadow: 0 14px 30px rgba(243, 178, 60, .38);
 }
@@ -388,6 +396,13 @@ body[data-page] .nx-wbar:has(~ .top.is-hidden) { transform: translateY(calc(-100
   filter: drop-shadow(0 18px 30px rgba(180, 110, 20, .25));
 }
 body:not([data-page]) .nx-year { top: 24px; opacity: .5; }
+
+/* RU / UZ home pages on phones and tablets: the headline starts near the top,
+   so make room above it for the 3D year */
+@media (max-width: 859px) {
+  .nx-home body:not([data-page]) .hero { padding-top: clamp(230px, 34svh, 300px); }
+  .nx-home body:not([data-page]) .nx-year { opacity: 1; font-size: clamp(80px, 28vw, 180px); left: 16px; right: auto; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .nx-bulb::after { animation: none; }

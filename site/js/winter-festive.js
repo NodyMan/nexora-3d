@@ -16,6 +16,9 @@
   const today = new Date();
   const YEAR = String(today.getMonth() === 0 ? today.getFullYear() : today.getFullYear() + 1);
 
+  // the home pages leave room for the 3D year (see css/winter.css)
+  if (isHome) root.classList.add('nx-home');
+
   /* ---------- string lights ---------- */
   const bar = document.querySelector('.nx-wbar');
   if (bar) {
