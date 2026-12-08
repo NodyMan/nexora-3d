@@ -3,11 +3,25 @@
 // below. Without ANTHROPIC_API_KEY it answers 503 and the widget falls back to
 // its built-in answers.
 //
+// The reply is streamed as newline-delimited JSON, so the first words show up
+// in the widget while the rest is still being written:
+//   {"d":"text"}      a piece of the reply, appended in order
+//   {"replace":"…"}   discard what was shown and show this instead (refusals)
+//   {"error":"…"}     the reply broke off; the widget keeps any text it has
+//   {"done":true}     the reply is complete
+// Errors before the first word (bad input, rate limit, API down) are plain JSON
+// with an HTTP error status, as before.
+//
 // Env: ANTHROPIC_API_KEY
 
 import Anthropic from '@anthropic-ai/sdk';
 
-const MODEL = 'claude-opus-5-5';
+// Haiku 5.5 is the fastest and cheapest current model, and a short FAQ reply
+// grounded in the facts below does not need more. Low effort with thinking off
+// gives the quickest first word.
+const MODEL = 'claude-haiku-5-5';
+const MAX_OUTPUT = 600; // replies are 1-4 sentences
+const REFUSAL = "I can't help with that here. For anything about your project, write to support@nexorastudio.world or book a call at /contact.html#call.";
 const MAX_BODY = 32 * 1024;
 const MAX_TURNS = 12;
 const MAX_CHARS = 800;
@@ -82,28 +96,68 @@ export async function POST(request) {
   if (limited(ip)) return json({ error: 'rate_limited' }, 429);
 
   const client = new Anthropic({ timeout: 25_000, maxRetries: 1 });
+  const upstream = client.messages.stream({
+    model: MODEL,
+    max_tokens: MAX_OUTPUT,
+    output_config: { effort: 'low' },
+    thinking: { type: 'disabled' },
+    system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+    messages,
+  });
+  // Stop paying for tokens nobody will read if the visitor closes the page.
+  request.signal?.addEventListener('abort', () => upstream.abort());
+
+  // Wait for the first event so that API errors still get a proper status code.
+  const events = upstream[Symbol.asyncIterator]();
+  let first;
   try {
-    const response = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 1024, // replies are deliberately short
-      output_config: { effort: 'low' },
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      messages,
-    });
-    if (response.stop_reason === 'refusal') {
-      return json({ reply: "I can't help with that here. For anything about your project, write to support@nexorastudio.world or book a call at /contact.html#call." });
-    }
-    const reply = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
-    if (!reply) return json({ error: 'empty' }, 502);
-    return json({ reply });
+    first = await events.next();
   } catch (error) {
-    if (error instanceof Anthropic.RateLimitError) return json({ error: 'busy' }, 429);
-    if (error instanceof Anthropic.APIError) console.error('chat: api error', error.status, error.message);
-    else console.error('chat: failed', error);
-    return json({ error: 'upstream' }, 502);
+    return failure(error);
   }
+
+  const encoder = new TextEncoder();
+  const line = (obj) => encoder.encode(`${JSON.stringify(obj)}\n`);
+  const reply = new ReadableStream({
+    async start(controller) {
+      try {
+        for (let step = first; !step.done; step = await events.next()) {
+          const event = step.value;
+          if (event.type === 'content_block_delta' && event.delta.type === 'text_delta' && event.delta.text) {
+            controller.enqueue(line({ d: event.delta.text }));
+          }
+        }
+        const final = await upstream.finalMessage();
+        if (final.stop_reason === 'refusal') controller.enqueue(line({ replace: REFUSAL }));
+        controller.enqueue(line({ done: true }));
+      } catch (error) {
+        if (!upstream.aborted) {
+          logError(error);
+          controller.enqueue(line({ error: 'upstream' }));
+        }
+      }
+      controller.close();
+    },
+    cancel() { upstream.abort(); },
+  });
+  return new Response(reply, {
+    headers: {
+      'content-type': 'application/x-ndjson; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-accel-buffering': 'no',
+    },
+  });
+}
+
+function logError(error) {
+  if (error instanceof Anthropic.APIError) console.error('chat: api error', error.status, error.message);
+  else console.error('chat: failed', error);
+}
+
+function failure(error) {
+  if (error instanceof Anthropic.RateLimitError) return json({ error: 'busy' }, 429);
+  logError(error);
+  return json({ error: 'upstream' }, 502);
 }
 
 export function GET() {

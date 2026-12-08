@@ -91,17 +91,17 @@
 
   /* Built-in answers, used when the AI is not available. */
   const KB = [
-    [/how long|how much time|timeline|deadline|time|week|month|срок|долго|сколько врем|недел|месяц|muddat|qancha vaqt/i,
+    [/how long|how much time|timeline|deadline|\btime\b|\bweeks?\b|\bmonths?\b|срок|долго|сколько врем|недел|месяц|muddat|qancha vaqt/i,
       'Most first versions take from several weeks to a few months, depending on the features. Get a rough timeline in four questions at /estimate.html — and you see a working build every week.'],
-    [/price|cost|budget|how much|rate|стоит|стоимост|цен|бюджет|сколько|narx|qancha/i,
+    [/price|cost|budget|how much|\brates?\b|стоит|стоимост|цен|бюджет|сколько|narx|qancha/i,
       "It depends on the scope, so we don't have a price list. After a short intro call we send a written estimate with a fixed scope, timeline and cost — before any work starts. Book a call at /contact.html#call or send a brief at /contact.html#brief."],
     [/mobile|ios|android|app\b|приложени|ilova/i,
       'We build iOS and Android apps with React Native and Expo (and Swift when needed): offline mode, sign-in, payments, notifications and publishing to the App Store and Google Play. More at /services.html.'],
     [/web|site|dashboard|portal|saas|сайт|портал|veb/i,
       'We build company websites, dashboards, client portals and SaaS products on React and Supabase — fast to load and easy for your team to update. More at /services.html.'],
-    [/\bai\b|chatbot|bot|llm|gpt|assistant|ии|нейро|бот|sun.iy/i,
+    [/\bai\b|chatbot|\bbots?\b|llm|gpt|assistant|ии|нейро|бот|sun.iy/i,
       'We add AI that works inside your product: assistants and chat, search over your documents and recommendations, answering from your own data with clear limits so it does not make things up. See how we did it in Arise: /arise.html'],
-    [/design|figma|ui|ux|prototype|дизайн|макет|dizayn/i,
+    [/design|figma|\bui\b|\bux\b|prototype|дизайн|макет|dizayn/i,
       'Product design is part of every project: research, user flows, interfaces and design systems. You see clickable screens before any code is written.'],
     [/build|offer|service|do you do|what do you|услуг|что вы|делаете|xizmat/i,
       'We design and build mobile apps, web platforms and AI features, and improve products that already exist — one team for design, engineering and AI. See /services.html.'],
@@ -118,15 +118,24 @@
       'Yes, we can take over an existing product. We start with a short review of the code and design, then tell you honestly what to keep, fix or rebuild.'],
     [/country|abroad|outside|language|english|russian|uzbek|стран|язык|chet/i,
       'We work with clients worldwide from Fergana (UTC+5), in English, Russian and Uzbek.'],
-    [/hiring|job|career|vacan|ваканс|работ[ау] у вас|ish/i, 'We are hiring engineers and designers who care about details. Send your work to support@nexorastudio.world.'],
+    [/hiring|\bjobs?\b|vacan|ваканс|работ[ау] у вас|\bish\b/i, 'We are hiring engineers and designers who care about details. Send your work to support@nexorastudio.world.'],
     [/^(hi|hello|hey|привет|здравств|salom|assalom)/i, 'Hello! What are you building? I can tell you about our services, timelines and how to start.'],
   ];
   const local = (q) => (KB.find(([re]) => re.test(q)) || [null,
     "I'm not sure about that one. The team can answer anything about your project: write to support@nexorastudio.world, or book a call at /contact.html#call."])[1];
 
   let aiOff = false;
-  async function answer() {
+  // Asks /api/chat and shows the reply in `el` as it arrives (the function
+  // streams newline-delimited JSON; see api/chat.mjs). Returns the full reply,
+  // or the built-in answer when the AI is unavailable.
+  async function answer(el) {
+    const show = (text) => {
+      el.classList.remove('is-typing');
+      el.innerHTML = format(text);
+      log.scrollTop = log.scrollHeight;
+    };
     if (!aiOff) {
+      let text = '';
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 30000);
@@ -134,16 +143,53 @@
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ messages: history.slice(-12) }), signal: controller.signal,
         });
-        clearTimeout(timer);
-        if (response.ok) {
-          const data = await response.json();
-          if (data.reply) return data.reply;
+        const type = response.headers.get('content-type') || '';
+        if (response.ok && type.includes('ndjson') && response.body) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let frame = 0;
+          const handle = (raw) => {
+            if (!raw.trim()) return;
+            let msg;
+            try { msg = JSON.parse(raw); } catch { return; }
+            if (typeof msg.d === 'string') text += msg.d;
+            else if (typeof msg.replace === 'string') text = msg.replace;
+          };
+          for (;;) {
+            const { value, done } = await reader.read();
+            buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();
+            lines.forEach(handle);
+            if (done) { handle(buffer); break; }
+            // Repaint at most once per frame, so long replies stay smooth.
+            if (text && !frame) frame = requestAnimationFrame(() => { frame = 0; show(text); });
+          }
+          clearTimeout(timer);
+          if (frame) cancelAnimationFrame(frame);
+          if (text.trim()) { show(text.trim()); return text.trim(); }
+        } else {
+          clearTimeout(timer);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.reply) { show(data.reply); return data.reply; }
+          }
+          if (response.status === 429) {
+            const busyText = 'Too many messages in a short time — please wait a minute, or write to support@nexorastudio.world.';
+            show(busyText);
+            return busyText;
+          }
+          if (response.status === 503 || response.status === 404) aiOff = true;
         }
-        if (response.status === 429) return 'Too many messages in a short time — please wait a minute, or write to support@nexorastudio.world.';
-        if (response.status === 503 || response.status === 404) aiOff = true;
-      } catch { /* network: fall through to the built-in answers */ }
+      } catch {
+        // Network error or timeout: keep what already arrived, otherwise fall through.
+        if (text.trim()) { show(text.trim()); return text.trim(); }
+      }
     }
-    return local(history[history.length - 1].content);
+    const fallback = local(history[history.length - 1].content);
+    show(fallback);
+    return fallback;
   }
 
   async function send(text) {
@@ -155,14 +201,12 @@
     bubble('user', q);
     input.value = '';
     fit();
-    const typing = bubble('assistant', '');
-    typing.classList.add('is-typing');
-    typing.innerHTML = '<i></i><i></i><i></i>';
+    const reply = bubble('assistant', '');
+    reply.classList.add('is-typing');
+    reply.innerHTML = '<i></i><i></i><i></i>';
     status.textContent = 'Typing…';
-    const reply = await answer();
-    typing.remove();
-    history.push({ role: 'assistant', content: reply });
-    bubble('assistant', reply);
+    const full = await answer(reply);
+    history.push({ role: 'assistant', content: full });
     status.textContent = 'Answers about our services, process and products';
     persist();
     busy = false;
