@@ -2,7 +2,7 @@
 
 Run from the nexora-3d folder:  python tools/build_v11.py
 
-Pages: index, services, work, team, journal, arise, idrok, skyblink, contact, estimate,
+Pages: index, services, work, team, journal, arise, idrok, skyblink, mirob, contact, estimate,
 privacy and 404. Old addresses (about, classic, world, v11-*) redirect in
 vercel.json. Shared styles and motion: site/css/v11.css, site/js/v11.js.
 Forms (brief, call booking, estimator): site/js/v11-forms.js.
@@ -34,6 +34,7 @@ PAGES = {
     'arise': ('arise.html', 'Arise'),
     'idrok': ('idrok.html', 'IDrok'),
     'skyblink': ('skyblink.html', 'SkyBlink'),
+    'mirob': ('mirob.html', 'Mirob'),
     'estimate': ('estimate.html', 'Estimate'),
     'privacy': ('privacy.html', 'Privacy'),
     '404': ('404.html', 'Not found'),
@@ -42,7 +43,7 @@ NAV = ['services', 'work', 'team', 'journal']
 # Where the big "next page" link at the bottom of each page goes.
 NEXT = {
     'home': 'services', 'services': 'work', 'work': 'team', 'team': 'journal', 'journal': 'contact',
-    'contact': 'home', 'arise': 'idrok', 'idrok': 'skyblink', 'skyblink': 'arise', 'estimate': 'contact', 'privacy': 'home', '404': 'home',
+    'contact': 'home', 'arise': 'idrok', 'idrok': 'skyblink', 'skyblink': 'mirob', 'mirob': 'arise', 'estimate': 'contact', 'privacy': 'home', '404': 'home',
 }
 
 
@@ -75,7 +76,7 @@ def header(active):
 
 def next_link(key):
     target = NEXT[key]
-    label = 'Back to the start' if target == 'home' else ('Next case study' if key in ('arise', 'idrok', 'skyblink') else 'Next page')
+    label = 'Back to the start' if target == 'home' else ('Next case study' if key in ('arise', 'idrok', 'skyblink', 'mirob') else 'Next page')
     name = 'Home' if target == 'home' else PAGES[target][1]
     return f'''    <a class="next" href="{href(target)}" data-name="{name}">
       <span class="next__fill" aria-hidden="true"></span>
@@ -247,6 +248,9 @@ WEB_SHOTS = {
     'skyblink-home': 'SkyBlink start page: search for a star or coordinates and five challenge objects',
     'skyblink-blink': 'SkyBlink blink view of the brown dwarf Epsilon Indi B in real SPHEREx images',
     'skyblink-diff': 'SkyBlink difference view of Epsilon Indi B: a black-and-white pair and a measured shift of 6.0 ± 1.1 arcseconds',
+    'mirob-compare': 'Mirob compare view: Sentinel-1 radar images of the Sardoba area from 23 April and 5 May 2020 side by side, with the flood totals',
+    'mirob-prio': 'Mirob flood map with new water, flooded roads and 13 numbered places, and the ranked list of where to go first',
+    'mirob-check': 'Mirob accuracy tab: 36 reference points on the map, 9 found, 5 missed, 0 false alarms, 14 dry and correct',
 }
 
 
@@ -410,6 +414,10 @@ SKYBLINK_FIGS = [('Measured shift, ″', 6.0, 1, '6.0'), ('Error, ± ″', 1.1, 
 SKYBLINK_APP = 'https://frontend-three-xi-80.vercel.app'
 SKYBLINK_CODE = 'https://github.com/NodyMan/Wally-Vision'
 SKYBLINK_VIDEO = 'https://github.com/NodyMan/Wally-Vision/blob/main/video/SkyBlink_demo.mp4'
+# Mirob figures come from the submitted pipeline outputs (outputs/summary_metrics.csv, validation_results.csv).
+MIROB_FIGS = [('New water, ha', 8955, 0, '8,955'), ('Cropland in the water, ha', 4555, 0, '4,555'), ('False alarms in 36 checks', 0, 0, '0')]
+MIROB_APP = 'https://mirob-nexora.vercel.app'
+MIROB_CODE = 'https://github.com/no1gen/nexora-studio-project'
 
 
 def work():
@@ -431,15 +439,23 @@ def work():
                      + f'<a class="link" href="{SKYBLINK_APP}" target="_blank" rel="noopener">Open the app ↗</a>'
                      + f'<a class="link" href="{SKYBLINK_CODE}" target="_blank" rel="noopener">GitHub ↗</a>'
                      + f'<a class="link" href="{SKYBLINK_VIDEO}" target="_blank" rel="noopener">Demo video ↗</a>')
+    mirob_ = case('Mirob', ['Uzspace Hackathon 2026', 'Satellite data', 'Web'],
+                  'A flood map that shows where the water went after a dam broke, and where to check first.',
+                  'In May 2020 the Sardoba dam in Uzbekistan broke. Mirob compares two Sentinel-1 radar images taken before and after, maps 8,955 ha of new water, measures the cropland and roads inside it and ranks 13 places for a field team to check first. In a check on 36 reference points it never called dry land flooded.',
+                  MIROB_FIGS, ['mirob-compare', 'mirob-prio'],
+                  '#2f7bf6', a('mirob', 'Read the case study →', 'link')
+                  + f'<a class="link" href="{MIROB_APP}" target="_blank" rel="noopener">Open the flood map ↗</a>'
+                  + f'<a class="link" href="{MIROB_CODE}" target="_blank" rel="noopener">GitHub ↗</a>', flip=True)
     body = f'''{hero('Work', 'Products we<br /><em>built.</em>',
-                'We started with our own products, tested every decision on real users, and we still run them today. SkyBlink is our NASA Space Apps 2026 project.')}
+                'We started with our own products, tested every decision on real users, and we still run them today. SkyBlink is our NASA Space Apps 2026 project, and Mirob our Uzspace Hackathon 2026 project.')}
 
-    <div class="marquee" aria-hidden="true"><div class="marquee__row"><span>Arise</span><span class="o">IDrok</span><span>SkyBlink</span><span class="o">Arise</span><span>IDrok</span><span class="o">SkyBlink</span></div></div>
+    <div class="marquee" aria-hidden="true"><div class="marquee__row"><span>Arise</span><span class="o">IDrok</span><span>SkyBlink</span><span class="o">Mirob</span><span>Arise</span><span class="o">IDrok</span><span>SkyBlink</span><span class="o">Mirob</span></div></div>
 
 {arise_}
 {idrok_}
-{skyblink_}'''
-    return page('work', 'Work — Nexora Studio', 'Arise, IDrok and SkyBlink: the products Nexora Studio built.', body)
+{skyblink_}
+{mirob_}'''
+    return page('work', 'Work — Nexora Studio', 'Arise, IDrok, SkyBlink and Mirob: the products Nexora Studio built.', body)
 
 
 # ---------------------------------------------------------------- Case studies
@@ -598,6 +614,45 @@ def skyblink():
                 'How we built SkyBlink for NASA Space Apps 2026: a web tool that blinks real SPHEREx images and measures how far stars moved.', body)
 
 
+def mirob():
+    ch = chapter('01', 'The challenge', 'Map a flood from space, and be honest about it.', prose(
+        'On 1 May 2020 the Sardoba dam in the Syrdarya region of Uzbekistan broke, and water spread over villages, fields and roads. Challenge 1 of the Uzspace Hackathon 2026, run by Uzcosmos in Tashkent, asked teams to map that flood from satellite data, estimate the cropland and roads inside it, rank the places to inspect first and check the map against 36 reference points.',
+        'Radar sees through clouds and at night, which is why it is used in the first days after a flood. But radar pictures are hard to read. We wanted a map that a field team could open and understand in a minute.'))
+    ch += chapter('02', 'What we built', 'From two radar images to a list of places to check.', features([
+        ('Before and after', 'Two Copernicus Sentinel-1 radar images from the same orbit, 23 April and 5 May 2020. Drag across them: dark is water, bright is land.'),
+        ('Only new water', 'A place counts as flooded when the signal falls by half or more in both radar channels and looks like water afterwards. Rivers, canals and the reservoir are removed.'),
+        ('What is inside', 'The water is laid over the ESA WorldCover 2020 cropland map and an OpenStreetMap road map. Roads are cut at the water edge, so only the part inside is counted.'),
+        ('Where to go first', 'Thirteen places ranked by type and size, each with a reason, a route on dry roads and a printable field sheet. In English, Russian and Uzbek.'),
+    ]) + '\n' + shots([
+        ('mirob-compare', 'Compare', 'The same fields before and after the breach. The flooded part turns dark.'),
+        ('mirob-prio', 'Where to go first', 'New water, flooded roads and the 13 ranked places with their reasons.'),
+        ('mirob-check', 'Accuracy', 'Every reference point on the map, coloured by how the map answered.'),
+    ]))
+    ch += chapter('03', 'Honest numbers', 'A cautious map, and we say where it misses.', prose(
+        'A field team sent to a dry field loses hours. So Mirob is cautious: in the check it never called dry land flooded, and it missed some water. We show both.')
+        + '\n          ' + checks([
+            '36 reference points: 9 flooded points found, 5 missed, 0 false alarms, 14 dry points correct, 8 where the reference itself is unsure',
+            'The settings were chosen on 10 separate training points; nothing was adjusted after the 36 were read',
+            'Every number has a range: new water is 8,955 ha, between 6,364 and 11,677 ha with stricter or looser rules',
+            'Road lengths are estimates, because the road map is current and not from May 2020',
+            'Fields and roads in the water are potentially exposed. A satellite cannot confirm damage or a closed road',
+        ]), 'numbers')
+    ch += chapter('04', 'Technology', 'One command rebuilds every number.', prose(
+        'The pipeline is written in Python. It cleans the radar speckle, finds the change between the two dates, removes permanent water and small specks, then measures cropland and roads inside the result. One script, run_all.py, rebuilds every map, table and number from the organisers\' data. The website is a static page with a Leaflet map.',
+        'A <em>mirob</em> is the person in a Central Asian village who shares out irrigation water and knows where it flows. Mirob is a hackathon prototype, not an official emergency tool. It contains modified Copernicus Sentinel data (2020).')
+        + '\n          ' + tags(['Python', 'Sentinel-1 SAR', 'rasterio', 'GeoPandas', 'scikit-image', 'Leaflet', 'ESA WorldCover', 'OpenStreetMap']))
+    body = case_page('mirob', 'Mirob', 'Satellite data · Uzspace Hackathon 2026', 'Mirob<em>.</em>',
+                     'A flood map from satellite radar: where the water went after the Sardoba dam broke, which fields and roads were inside it, and where a field team should go first.',
+                     [('Product', 'Web app'), ('Event', 'Uzspace Hackathon 2026, Tashkent'), ('Data', 'Copernicus Sentinel-1 radar'),
+                      ('Team', 'Makhmud, Muhammadali, Nizomiddin, Bahodir, Xayrullo'), ('Year', '2026'),
+                      ('Links', f'<a href="{MIROB_APP}" target="_blank" rel="noopener">Flood map ↗</a> · <a href="{MIROB_CODE}" target="_blank" rel="noopener">GitHub ↗</a>')],
+                     ['mirob-compare', 'mirob-check'], '#2f7bf6', MIROB_FIGS, ch,
+                     f'<a class="btn btn--accent" href="{MIROB_APP}" target="_blank" rel="noopener">Open the flood map ↗</a>'
+                     f'<a class="btn btn--ghost" href="{MIROB_CODE}" target="_blank" rel="noopener">Code on GitHub ↗</a>')
+    return page('mirob', 'Mirob case study — Nexora Studio',
+                'How we built Mirob for the Uzspace Hackathon 2026: a flood map from Sentinel-1 radar for the Sardoba dam breach, with exposed cropland, roads and places to check first.', body)
+
+
 # ---------------------------------------------------------------- Team
 
 TEAM = [
@@ -617,7 +672,7 @@ PROFILES = {
     'MN': {
         'about': 'Makhmud (Tim) is a software engineer and Nexora\'s CTO. He leads architecture and mobile development, and built the Arise platform. He is a student at Registan Private School and is heading into AI and computer engineering.',
         'focus': ['Architecture', 'React Native & Expo', 'Flutter', 'Three.js / WebGL', 'Supabase'],
-        'built': ['Arise — platform and mobile app', 'Neo — voice-first personal AI agent', 'Nexora Studio site and client portal', 'SkyBlink — core viewer (NASA Space Apps 2026)'],
+        'built': ['Arise — platform and mobile app', 'Neo — voice-first personal AI agent', 'Nexora Studio site and client portal', 'SkyBlink — core viewer (NASA Space Apps 2026)', 'Mirob — team lead (Uzspace Hackathon 2026)'],
         'note': ('Light, not stripped down', './journal.html#seven-mb'),
         'links': {
             'Portfolio': 'https://tim-nasriddinov.vercel.app',
@@ -630,27 +685,27 @@ PROFILES = {
     'NX': {
         'about': 'Xayrullo leads AI work at Nexora. He designed Ari, the mentor inside Arise, around one rule: facts come from a verified catalogue, the model only builds the plan.',
         'focus': ['Applied AI', 'LLMs', 'Retrieval', 'Python'],
-        'built': ['Ari — AI mentor in Arise', 'Alif — AI librarian in IDrok', 'SkyBlink — science layers (NASA Space Apps 2026)'],
+        'built': ['Ari — AI mentor in Arise', 'Alif — AI librarian in IDrok', 'SkyBlink — science layers (NASA Space Apps 2026)', 'Mirob — video and presentation (Uzspace Hackathon 2026)'],
         'note': ('Guardrails before magic', './journal.html#guardrails'),
         'links': {'LinkedIn': '', 'GitHub': '', 'X': '', 'Telegram': ''},
     },
     'AN': {
         'about': 'Nizomiddin leads product design at Nexora: research, user flows, interfaces and the visual identity of every product we ship.',
         'focus': ['Product design', 'Design systems', 'Brand', 'Figma'],
-        'built': ['Arise — interface and identity', 'IDrok — reader and library design', 'SkyBlink — platform (NASA Space Apps 2026)'],
+        'built': ['Arise — interface and identity', 'IDrok — reader and library design', 'SkyBlink — platform (NASA Space Apps 2026)', 'Mirob — roads and cropland analysis (Uzspace Hackathon 2026)'],
         'note': ('Two engagements per quarter', './journal.html#capacity'),
         'links': {'LinkedIn': '', 'GitHub': '', 'X': '', 'Telegram': ''},
     },
     'MA': {
         'about': 'Muhammadali is an investor and developer at Nexora. He has built and backed several startups, among them Celamur: personalised digital gifts with a named envelope, your own words, photos and a finale, all shared through one link. He brings product and business experience to the studio.',
         'focus': ['Startups', 'Investment', 'Product strategy', 'Development'],
-        'built': ['Celamur — personalised digital gifts', 'Several startups as founder, developer and investor'],
+        'built': ['Celamur — personalised digital gifts', 'Several startups as founder, developer and investor', 'Mirob — radar flood mapping and web map (Uzspace Hackathon 2026)'],
         'links': {'Celamur': 'https://celamur.com'},
     },
     'BT': {
         'about': 'Bahodir is Nexora\'s resident vibe-coder. He builds features end to end with AI-assisted development tools, going from an idea to a working product fast. He studied at iTeach.',
         'focus': ['Vibe-coding', 'AI tools', 'Rapid prototyping'],
-        'built': ['Features and prototypes across Nexora projects'],
+        'built': ['Features and prototypes across Nexora projects', 'Mirob — validation and testing (Uzspace Hackathon 2026)'],
         'links': {},
     },
 }
@@ -1007,7 +1062,7 @@ def not_found():
 
 BUILD = {
     'home': home, 'services': services, 'work': work, 'team': team, 'journal': journal, 'contact': contact,
-    'arise': arise, 'idrok': idrok, 'skyblink': skyblink, 'estimate': estimate, 'privacy': privacy, '404': not_found,
+    'arise': arise, 'idrok': idrok, 'skyblink': skyblink, 'mirob': mirob, 'estimate': estimate, 'privacy': privacy, '404': not_found,
 }
 
 if __name__ == '__main__':

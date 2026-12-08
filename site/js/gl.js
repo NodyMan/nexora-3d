@@ -288,6 +288,7 @@
     arise: { a: '#4d6bff', b: '#0d0b33', c: '#c8b9ff', amp: 0.28, freq: 1.2, spd: 0.9 },
     idrok: { a: '#ff6a2b', b: '#2a1405', c: '#ffe1a0', amp: 0.24, freq: 1.0, spd: 0.8 },
     skyblink: { a: '#2fbf71', b: '#04152a', c: '#a9ffd6', amp: 0.3, freq: 1.4, spd: 1 },
+    mirob: { a: '#2f7bf6', b: '#06172b', c: '#9fd0ff', amp: 0.32, freq: 1.15, spd: 0.85 },
     estimate: { a: '#ff6a2b', b: '#101a19', c: '#ffd2a8', amp: 0.3, freq: 1.5, spd: 1.2 },
     privacy: { a: '#ece6d8', b: '#131716', c: '#d6dccf', amp: 0.14, freq: 0.7, spd: 0.5 },
     'not found': { a: '#ff6a2b', b: '#200808', c: '#ff9ad0', amp: 0.55, freq: 2.3, spd: 1.8 },
