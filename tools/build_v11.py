@@ -48,7 +48,8 @@ NEXT = {
 
 
 def href(key):
-    return './' + PAGES[key][0]
+    # Link home as ./ so Google sees one address for the home page, not /index.html too.
+    return './' if key == 'home' else './' + PAGES[key][0]
 
 
 def a(key, label=None, cls=''):
